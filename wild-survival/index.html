@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f4e7">
+  <title>Wild Survival — Aventure nature</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-icon">🌿</span><div><h1>Wild Survival</h1><p>Une petite aventure au grand air</p></div></div>
+      <div class="day-pill"><span>☀️</span><strong id="dayLabel">Jour 1</strong><span id="timeLabel">08:00</span></div>
+    </header>
+    <section class="game-layout">
+      <div class="world-card">
+        <div class="canvas-wrap">
+          <canvas id="game" aria-label="Monde de jeu Wild Survival"></canvas>
+          <div class="toast" id="toast" aria-live="polite">Bienvenue ! Explore la clairière.</div>
+          <div class="world-hint">ZQSD / WASD pour bouger · E pour récolter</div>
+        </div>
+        <div class="mobile-controls" aria-label="Commandes tactiles">
+          <button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+        </div>
+      </div>
+      <aside class="side-panel">
+        <section class="panel">
+          <h2>Ton état</h2>
+          <div class="stat"><div><span>💚 Santé</span><b id="healthVal">100</b></div><div class="meter"><i id="healthBar" class="health"></i></div></div>
+          <div class="stat"><div><span>🍎 Faim</span><b id="hungerVal">100</b></div><div class="meter"><i id="hungerBar" class="hunger"></i></div></div>
+          <div class="stat"><div><span>💧 Hydratation</span><b id="waterVal">100</b></div><div class="meter"><i id="waterBar" class="water"></i></div></div>
+        </section>
+        <section class="panel">
+          <h2>🎒 Sac à dos</h2>
+          <div class="inventory">
+            <div class="item"><span>🪵 Bois</span><b id="wood">0</b></div>
+            <div class="item"><span>🪨 Pierre</span><b id="stone">0</b></div>
+            <div class="item"><span>🍓 Baies</span><b id="berries">0</b></div>
+          </div>
+        </section>
+        <section class="panel actions">
+          <h2>Atelier</h2>
+          <button id="eatBtn" class="action">🍓 Manger des baies <small>Restaure la faim</small></button>
+          <button id="shelterBtn" class="action">🏕️ Construire un abri <small>5 bois + 3 pierres</small></button>
+          <button id="campBtn" class="action">🔥 Installer un feu <small>4 bois + 2 pierres</small></button>
+          <p class="tip" id="buildTip">Approche-toi d'une ressource et appuie sur E.</p>
+        </section>
+      </aside>
+    </section>
+    <footer>Wild Survival · Prototype jouable · Sauvegarde automatique sur cet appareil</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
