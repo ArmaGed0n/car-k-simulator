@@ -103,7 +103,7 @@
     const stop=()=>{const [dx,dy]=map[btn.dataset.dir];keys.delete(dx===0?(dy<0?'z':'s'):(dx<0?'q':'d'));};
     btn.addEventListener('pointerdown',start);btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
   });
-  ui('eatBtn').addEventListener('click',()=>{if(state.berries<1)return;state.berries--;state.hunger=Math.min(100,state.hunger+28);say('Tu as mangé des baies. Ça fait du bien !');updateUI();});
+  ui('touchInteract').addEventListener('click',interact);\n  ui('eatBtn').addEventListener('click',()=>{if(state.berries<1)return;state.berries--;state.hunger=Math.min(100,state.hunger+28);say('Tu as mangé des baies. Ça fait du bien !');updateUI();});
   ui('shelterBtn').addEventListener('click',()=>{if(state.hasShelter||state.wood<5||state.stone<3)return;state.wood-=5;state.stone-=3;state.hasShelter=true;say('Ton abri est prêt ! Beau travail 🏕️');updateUI();});
   ui('campBtn').addEventListener('click',()=>{if(state.hasFire||state.wood<4||state.stone<2)return;state.wood-=4;state.stone-=2;state.hasFire=true;say('Feu de camp installé ! 🔥');updateUI();});
   updateUI();requestAnimationFrame(tick);
