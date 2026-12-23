@@ -10,7 +10,7 @@
 <body>
   <main class="app">
     <header class="topbar">
-      <div class="brand"><span class="brand-icon">🌿</span><div><h1>Wild Survival</h1><p>Survis, explore et construis ton camp</p></div></div>
+      <div class="brand"><span class="brand-icon">🌿</span><div><h1>Wild Survival</h1><p>Survie en monde ouvert · Explore, fouille et construis</p></div></div>
       <div class="day-pill"><span>☀️</span><strong id="dayLabel">Jour 1</strong><span id="timeLabel">08:00</span></div>
     </header>
     <section class="game-layout">
@@ -25,7 +25,7 @@
             <button data-dir="up" aria-label="Aller en haut">▲</button>
             <div><button data-dir="left" aria-label="Aller à gauche">◀</button><button data-dir="down" aria-label="Aller en bas">▼</button><button data-dir="right" aria-label="Aller à droite">▶</button></div>
           </div>
-          <button id="touchInteract" class="interact-btn">✋ Récolter</button>
+          <div class="mobile-actions"><button id="touchInteract" class="interact-btn">✋ Action</button><button id="attackBtn" class="attack-btn">⚔️ Défense</button></div>
         </div>
       </div>
       <aside class="side-panel">
@@ -53,7 +53,7 @@
           <button id="eatBtn" class="action">🍓 Manger des baies <small>Restaure la faim</small></button>
           <button id="shelterBtn" class="action">🏕️ Construire un abri <small>5 bois + 3 pierres</small></button>
           <button id="campBtn" class="action">🔥 Installer un feu <small>4 bois + 2 pierres</small></button>
-          <p class="tip" id="buildTip">Approche-toi d’une ressource puis touche Récolter. Sur ordinateur : ZQSD / WASD + E.</p>
+          <p class="tip" id="buildTip">Mobile : flèches pour marcher, Action pour fouiller, Défense pour repousser les rôdeurs. PC : ZQSD / WASD, E et Espace.</p>
         </section>
       </aside>
     </section>
