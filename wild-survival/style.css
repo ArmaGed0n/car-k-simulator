@@ -31,3 +31,5 @@
   .mobile-controls button{min-width:48px;height:48px}
   .mobile-controls .interact-btn{min-width:112px;height:60px}
 }
+
+.mission-panel{background:linear-gradient(145deg,#fffdf4,#f2f7e9);border-color:#e4e6c9}.mission-panel strong{display:block;color:#526b37;font-size:13px;margin:0 0 6px}.mission-panel .tip{margin:0}
