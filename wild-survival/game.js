@@ -38,12 +38,13 @@
     $('missionText').textContent=!state.shelter?'Trouve 5 bois et 3 pierres dans la forêt.':!state.fire?'Récupère 4 bois et 2 pierres supplémentaires.':'Fouille les caisses, bois au lac et évite les rôdeurs.';
   }
   function pathRoad(){
-    ctx.lineCap='round';ctx.strokeStyle='#594d3d';ctx.lineWidth=106;ctx.beginPath();
-    for(let x=-100;x<=MAP_W+100;x+=30){const y=1370+Math.sin(x/370)*115;if(x===-100)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
-    ctx.strokeStyle='#a18c69';ctx.lineWidth=91;ctx.beginPath();
-    for(let x=-100;x<=MAP_W+100;x+=30){const y=1370+Math.sin(x/370)*115;if(x===-100)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();
+    const left=Math.max(-100,camera.x-100),right=Math.min(MAP_W+100,camera.x+W+100);
+    ctx.lineCap='round';ctx.strokeStyle='#514a3c';ctx.lineWidth=106;ctx.beginPath();
+    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();
+    ctx.strokeStyle='#9b896b';ctx.lineWidth=91;ctx.beginPath();
+    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();
     ctx.strokeStyle='#c2ad87';ctx.globalAlpha=.6;ctx.lineWidth=2;ctx.setLineDash([12,24]);ctx.beginPath();
-    for(let x=-100;x<=MAP_W+100;x+=30){const y=1370+Math.sin(x/370)*115;if(x===-100)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   }
   function drawGround(){
     const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#667b4c');g.addColorStop(.45,'#718552');g.addColorStop(1,'#536b45');
@@ -120,7 +121,6 @@
     if(z.hp<2){ctx.strokeStyle='#d2c2a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.lineTo(x+9,y-18);ctx.stroke();}
   }
   function drawWorld(){
-    ctx.save();ctx.translate(-camera.x,-camera.y);ctx.restore();
     drawGround();
     resources.slice().sort((a,b)=>a.y-b.y).forEach(drawResource);
     zombies.forEach(drawZombie);
