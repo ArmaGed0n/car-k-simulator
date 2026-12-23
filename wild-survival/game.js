@@ -35,6 +35,17 @@
     ui('shelterBtn').disabled=state.hasShelter||state.wood<5||state.stone<3;
     ui('campBtn').disabled=state.hasFire||state.wood<4||state.stone<2;
     ui('eatBtn').disabled=state.berries<1||state.hunger>=98;
+    const missionTitle=ui('missionTitle'),missionText=ui('missionText');
+    if(!state.hasShelter){
+      missionTitle.textContent='Construis ton premier abri';
+      missionText.textContent='Récolte 5 bois et 3 pierres. Bois près des arbres, pierre près des rochers.';
+    }else if(!state.hasFire){
+      missionTitle.textContent='Prépare ton feu de camp';
+      missionText.textContent='Récolte 4 bois et 2 pierres supplémentaires pour installer un feu.';
+    }else{
+      missionTitle.textContent='Survis dans la nature';
+      missionText.textContent='Garde ta faim et ton hydratation au-dessus de zéro. Le prochain jour approche !';
+    }
   }
   function drawGround(){
     // Textured meadow: layered greens, tiny blades and scattered leaf litter.
