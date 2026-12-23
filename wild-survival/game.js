@@ -5,7 +5,7 @@
   canvas.width = W; canvas.height = H;
   const ui = id => document.getElementById(id);
   const keys = new Set();
-  const state = {x:W/2,y:H/2,health:100,hunger:100,water:100,wood:0,stone:0,berries:0,day:1,minutes:480,hasShelter:false,hasFire:false,lastTick:0};
+  const state = {x:W/2,y:H/2,health:100,hunger:100,water:100,wood:0,stone:0,berries:0,day:1,minutes:480,hasShelter:false,hasFire:false,lastTick:0,facing:'down',moving:false,walkTime:0};
   const obstacles = [];
   const resources = [];
   const rand = (a,b) => a + Math.random()*(b-a);
@@ -46,10 +46,18 @@
   }
   function drawPlayer(){
     const x=state.x,y=state.y;
+    const step=state.moving?Math.sin(state.walkTime*11)*3:0;
     ctx.fillStyle='#587a4b55';ctx.beginPath();ctx.ellipse(x,y+15,13,6,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#e8b88b';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x-5,y+14);ctx.lineTo(x-6-step,y+20);ctx.moveTo(x+5,y+14);ctx.lineTo(x+6+step,y+20);ctx.stroke();
+    ctx.fillStyle='#4b7892';ctx.beginPath();ctx.roundRect(x-10,y+1,20,18,7);ctx.fill();
     ctx.fillStyle='#e8b88b';ctx.beginPath();ctx.arc(x,y-7,9,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#4b7892';ctx.beginPath();ctx.roundRect(x-10,y+1,20,20,7);ctx.fill();
-    ctx.fillStyle='#f4d2a9';ctx.beginPath();ctx.arc(x-3,y-9,1.3,0,Math.PI*2);ctx.arc(x+3,y-9,1.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#6b4935';ctx.beginPath();ctx.arc(x,y-11,9,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f4d2a9';
+    if(state.facing==='up'){ctx.fillRect(x-2,y-9,4,2);}
+    else if(state.facing==='left'){ctx.beginPath();ctx.arc(x-5,y-8,1.3,0,Math.PI*2);ctx.fill();}
+    else if(state.facing==='right'){ctx.beginPath();ctx.arc(x+5,y-8,1.3,0,Math.PI*2);ctx.fill();}
+    else {ctx.beginPath();ctx.arc(x-3,y-8,1.3,0,Math.PI*2);ctx.arc(x+3,y-8,1.3,0,Math.PI*2);ctx.fill();}
   }
   function draw(){
     drawGround();
@@ -92,6 +100,8 @@
     if(keys.has('q')||keys.has('a')||keys.has('arrowleft'))dx--;
     if(keys.has('d')||keys.has('arrowright'))dx++;
     if(dx&&dy){dx*=.707;dy*=.707;}
+    state.moving=!!(dx||dy);
+    if(state.moving){state.walkTime+=dt;if(Math.abs(dx)>Math.abs(dy))state.facing=dx<0?'left':'right';else state.facing=dy<0?'up':'down';}
     if(state.health>0)move(dx,dy);
     draw();updateUI();requestAnimationFrame(tick);
   }
