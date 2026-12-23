@@ -160,7 +160,8 @@
     const speed=190, nx=Math.max(25,Math.min(MAP_W-25,state.x+dx*speed*dt)),ny=Math.max(25,Math.min(MAP_H-25,state.y+dy*speed*dt));
     // The lake is impassable; keep the player on its shoreline.
     const ellipse=Math.pow((nx-lake.x)/(lake.rx+14),2)+Math.pow((ny-lake.y)/(lake.ry+14),2);
-    if(ellipse>1){state.x=nx;state.y=ny;}
+    const blocked=resources.some(o=>!o.taken&&(o.type==='tree'||o.type==='rock')&&Math.hypot(nx-o.x,ny-o.y)<(o.type==='tree'?34:27));
+    if(ellipse>1&&!blocked){state.x=nx;state.y=ny;}
   }
   function tick(now){
     if(!state.last)state.last=now;const dt=Math.min((now-state.last)/1000,.05);state.last=now;
