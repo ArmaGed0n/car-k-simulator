@@ -73,7 +73,7 @@
     const water=ctx.createRadialGradient(765,85,8,790,110,135);water.addColorStop(0,'#8bd0d0');water.addColorStop(.55,'#4e9eaa');water.addColorStop(1,'#326f83');
     ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(790,108,113,64,-.18,0,Math.PI*2);ctx.fill();
     ctx.save();ctx.beginPath();ctx.ellipse(790,108,110,61,-.18,0,Math.PI*2);ctx.clip();
-    for(let i=0;i<17;i++){const x=710+(i*37)%165,y=72+(i*23)%75;ctx.strokeStyle=i%2?'#b9e8dc':'#d0eee0';ctx.globalAlpha=.18+(i%3)*.07;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,rand(8,24),rand(1,3),-.18,0,Math.PI*2);ctx.stroke();}
+    for(let i=0;i<17;i++){const x=710+(i*37)%165,y=72+(i*23)%75;ctx.strokeStyle=i%2?'#b9e8dc':'#d0eee0';ctx.globalAlpha=.18+(i%3)*.07;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,8+(i%5)*3,1+(i%3),-.18,0,Math.PI*2);ctx.stroke();}
     ctx.restore();ctx.globalAlpha=1;
     // Central clearing, softly blended into the meadow.
     const clearing=ctx.createRadialGradient(W/2,H/2,30,W/2,H/2,160);clearing.addColorStop(0,'#c8dca0');clearing.addColorStop(1,'#a5c47c00');
