@@ -17,3 +17,17 @@
   .mobile-controls button{min-width:46px;height:46px}
   .mobile-controls .interact-btn{min-width:112px;height:60px;font-size:14px}
 }
+
+.canvas-wrap{border:1px solid #6f9b64;box-shadow:inset 0 0 0 3px #ffffff20}
+.canvas-wrap canvas{background:#8fc477}
+.world-card{background:#e2efd9;border-color:#c4d9bb}
+.brand-icon{box-shadow:inset 0 -3px 0 #b9dcb0}
+.panel{box-shadow:0 7px 22px #345d2b12}
+@media(max-width:850px){
+  .mobile-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 5px 3px}
+}
+@media(max-width:520px){
+  .mobile-controls{padding:12px 3px 5px}
+  .mobile-controls button{min-width:48px;height:48px}
+  .mobile-controls .interact-btn{min-width:112px;height:60px}
+}
