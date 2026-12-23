@@ -11,8 +11,19 @@
   const rand = (a,b) => a + Math.random()*(b-a);
   const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   const safeSpot = (x,y) => Math.hypot(x-W/2,y-H/2)>115;
-  for(let i=0;i<34;i++){let x,y;do{x=rand(35,W-35);y=rand(35,H-35)}while(!safeSpot(x,y));resources.push({x,y,type:Math.random()<.58?'tree':'rock',taken:false});}
-  for(let i=0;i<20;i++){let x,y;do{x=rand(30,W-30);y=rand(30,H-30)}while(!safeSpot(x,y));resources.push({x,y,type:'berry',taken:false});}
+  // Place useful resources close enough to the spawn for a playable opening.
+  for(let i=0;i<34;i++){
+    let x,y;
+    if(i<10){const a=rand(0,Math.PI*2),r=rand(145,245);x=W/2+Math.cos(a)*r;y=H/2+Math.sin(a)*r;}
+    else do{x=rand(35,W-35);y=rand(35,H-35)}while(!safeSpot(x,y));
+    resources.push({x,y,type:Math.random()<.58?'tree':'rock',taken:false});
+  }
+  for(let i=0;i<20;i++){
+    let x,y;
+    if(i<7){const a=rand(0,Math.PI*2),r=rand(125,215);x=W/2+Math.cos(a)*r;y=H/2+Math.sin(a)*r;}
+    else do{x=rand(30,W-30);y=rand(30,H-30)}while(!safeSpot(x,y));
+    resources.push({x,y,type:'berry',taken:false});
+  }
   const decor=Array.from({length:190},()=>({x:rand(0,W),y:rand(0,H),r:rand(1,3),tone:Math.random()}));
   function say(message){ui('toast').textContent=message;}
   function updateUI(){
@@ -26,10 +37,27 @@
     ui('eatBtn').disabled=state.berries<1||state.hunger>=98;
   }
   function drawGround(){
-    ctx.fillStyle='#b8dba7';ctx.fillRect(0,0,W,H);
-    decor.forEach(d=>{ctx.fillStyle=d.tone>.5?'#a7cf98':'#c7e2b6';ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-    ctx.fillStyle='#d5e7b8';ctx.beginPath();ctx.ellipse(W/2,H/2,175,120,-.15,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#a5ca91';ctx.lineWidth=5;ctx.setLineDash([9,13]);ctx.beginPath();ctx.ellipse(W/2,H/2,178,123,-.15,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#8fc477';ctx.fillRect(0,0,W,H);
+    // Soft grass patches break up the flat green field.
+    for(let i=0;i<28;i++){
+      const x=(i*173+37)%W,y=(i*97+53)%H;
+      ctx.fillStyle=i%2?'#9dce7e':'#83b96f';ctx.globalAlpha=.38;
+      ctx.beginPath();ctx.ellipse(x,y,62,34,(i%5)*.12,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // A winding sandy trail.
+    ctx.lineCap='round';ctx.strokeStyle='#c8ad78';ctx.lineWidth=34;
+    ctx.beginPath();ctx.moveTo(-25,500);ctx.bezierCurveTo(180,420,220,560,420,445);ctx.bezierCurveTo(610,330,720,470,985,310);ctx.stroke();
+    ctx.strokeStyle='#ead9ad';ctx.lineWidth=23;ctx.beginPath();ctx.moveTo(-25,500);ctx.bezierCurveTo(180,420,220,560,420,445);ctx.bezierCurveTo(610,330,720,470,985,310);ctx.stroke();
+    // A pond with visible banks.
+    ctx.fillStyle='#b9aa79';ctx.beginPath();ctx.ellipse(790,115,128,78,-.18,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#5eafc0';ctx.beginPath();ctx.ellipse(790,108,116,66,-.18,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#a5d9d7';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(790,108,96,51,-.18,0,Math.PI*2);ctx.stroke();
+    // Bright central clearing.
+    ctx.fillStyle='#d5e7b8';ctx.beginPath();ctx.ellipse(W/2,H/2,145,98,-.15,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#c1d99f';ctx.lineWidth=4;ctx.setLineDash([8,10]);ctx.beginPath();ctx.ellipse(W/2,H/2,149,102,-.15,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    decor.forEach(d=>{ctx.fillStyle=d.tone>.5?'#e1edb0':'#527f4a';ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(d.x,d.y,d.r+1,0,Math.PI*2);ctx.fill();});
+    ctx.globalAlpha=1;
   }
   function drawTree(o){
     ctx.fillStyle='#5e9d59';ctx.beginPath();ctx.ellipse(o.x,o.y+12,22,10,0,0,Math.PI*2);ctx.fill();
@@ -80,7 +108,7 @@
     updateUI();
   }
   function move(dx,dy){
-    const speed=2.8;
+    const speed=3.8;
     const nx=Math.max(18,Math.min(W-18,state.x+dx*speed));
     const ny=Math.max(18,Math.min(H-18,state.y+dy*speed));
     state.x=nx;state.y=ny;
@@ -109,7 +137,7 @@
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   document.querySelectorAll('[data-dir]').forEach(btn=>{
     const map={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
-    const start=e=>{e.preventDefault();const [dx,dy]=map[btn.dataset.dir];keys.add(dx===0?(dy<0?'z':'s'):(dx<0?'q':'d'));};
+    const start=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);const [dx,dy]=map[btn.dataset.dir];keys.add(dx===0?(dy<0?'z':'s'):(dx<0?'q':'d'));};
     const stop=()=>{const [dx,dy]=map[btn.dataset.dir];keys.delete(dx===0?(dy<0?'z':'s'):(dx<0?'q':'d'));};
     btn.addEventListener('pointerdown',start);btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
   });
