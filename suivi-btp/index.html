@@ -25,10 +25,7 @@
 <section class="section">
   <div class="section-heading"><div><h3>Calendrier du mois</h3><p>Sélectionne une date puis indique ta zone de déplacement.</p></div><span class="counter" id="dayCounter">0/20</span></div>
   <div class="day-grid calendar-grid" id="dayGrid"></div>
-  <div class="editor" id="editor">
-    <div><span class="eyebrow">JOUR SÉLECTIONNÉ</span><h4 id="selectedDay">Jour 1</h4></div>
-    <div class="zone-buttons" id="zoneButtons"></div>
-  </div>
+  <div class="zone-dialog" id="zoneDialog" aria-hidden="true"><div class="zone-dialog-card"><button class="dialog-close" id="closeZoneDialog" aria-label="Fermer">×</button><span class="eyebrow">DATE SÉLECTIONNÉE</span><h4 id="selectedDay">Jour 1</h4><p>Choisis ta zone de déplacement</p><div class="zone-buttons" id="zoneButtons"></div></div></div>
 </section>
 <section class="section stats-section">
   <div class="section-heading"><div><h3>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
