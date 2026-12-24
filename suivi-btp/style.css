@@ -358,3 +358,96 @@ footer{color:#98a49e}
  .calendar-grid{gap:3px}
  .calendar-nav strong{min-width:84px}
 }
+
+
+/* Refonte mobile : graphite, ivoire et orange chantier */
+:root{--ink:#20282c;--muted:#758087;--line:#e4e7e8;--teal:#e27a32;--gold:#f2b35d}
+html,body{background:#e9edef;color:#20282c}
+.app{background:#f8f9f8;box-shadow:0 16px 55px #18252b18}
+.topbar{background:#20282c;color:#fff;border-bottom:1px solid #ffffff16}
+.brand-icon{background:#e27a32;color:#fff;box-shadow:0 5px 15px #e27a3238}
+.brand h1{letter-spacing:.1px}
+.icon-btn{background:#303a3f;border:1px solid #586267;color:#fff;border-radius:10px}
+.hero{background:linear-gradient(135deg,#252f34 0%,#303b40 65%,#3b4548 100%);color:#fff}
+.hero:after{border-color:#ffffff12;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff05}
+.eyebrow{color:#f0a15e}
+.hero h2{color:#fff;letter-spacing:-.7px}
+.calendar-nav{background:#ffffff12;border:1px solid #ffffff2b}
+.calendar-nav strong{color:#fff}
+.month-nav{background:#ffffff1a;color:#fff}
+.today-nav{background:#e27a32;border-color:#e27a32;color:#fff}
+.summary-card{background:#ffffff0d;border:1px solid #ffffff20;box-shadow:0 7px 20px #111a1e22}
+.summary-card span,.summary-card>small{color:#c1c9cc}
+.summary-card strong{color:#fff}
+.summary-card strong small{color:#d3d9db}
+.progress{background:#ffffff25}
+.progress i{background:#f2b35d}
+.section{background:#f8f9f8;border-color:#e7eaeb}
+.section-heading h3{color:#263238}
+.section-heading p{color:#78848a}
+.counter{background:#fff0e5;border:1px solid #f5d6bf;color:#a95420}
+.calendar-grid{gap:6px}
+.weekday{color:#899398;font-weight:800}
+.calendar-day{background:#fff;border:1px solid #e3e7e8;border-radius:12px;box-shadow:0 2px 6px #1c2a3009}
+.calendar-day .day-num{color:#27343a}
+.calendar-day.weekend{background:#f0f2f2}
+.calendar-day.empty-day .zone-tag{background:#f0f2f2;color:#a1aaad}
+.calendar-day.today{background:#fff8ee;box-shadow:inset 0 0 0 2px #e27a32}
+.calendar-day.selected{background:#fff1e6;border-color:#e27a32;outline:2px solid #e27a32}
+.calendar-day[class*=zone-]{background:color-mix(in srgb,var(--zone) 6%,white);border-color:color-mix(in srgb,var(--zone) 34%,white)}
+.calendar-day .zone-tag{font-weight:900}
+.place-mini{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:7px;line-height:1;color:#66747a;padding:0 2px}
+.zone-dialog{background:#141c20d9;backdrop-filter:blur(8px)}
+.zone-dialog-card{background:#fbfcfc;border:1px solid #fff;border-radius:23px;box-shadow:0 25px 80px #0005}
+.zone-dialog-card h4{color:#202d32}
+.zone-dialog-card p{color:#76838a}
+.dialog-close{background:#edf0f1;color:#39464b}
+.place-label{display:block;margin:0 0 7px;color:#4c5a60;font-size:11px;font-weight:850;letter-spacing:.25px}
+.place-input{display:block;width:100%;height:46px;margin:0 0 17px;padding:0 13px;border:1px solid #dce2e4;border-radius:12px;background:#f5f7f7;color:#26343a;font:inherit;font-size:14px;outline:none}
+.place-input::placeholder{color:#a1aaae}
+.place-input:focus{border-color:#e27a32;box-shadow:0 0 0 3px #e27a3220;background:#fff}
+.zone-dialog .zone-btn{background:#fff;border:1px solid #e1e6e7;border-radius:12px;color:#445158;min-height:48px}
+.zone-dialog .zone-btn[data-zone="1"]{color:#347d5d}
+.zone-dialog .zone-btn[data-zone="2"]{color:#4779a8}
+.zone-dialog .zone-btn[data-zone="3"]{color:#8069aa}
+.zone-dialog .zone-btn[data-zone="4"]{color:#a87937}
+.zone-dialog .zone-btn[data-zone="5"]{color:#a8544e}
+.zone-dialog .zone-btn.active{background:#273238;border-color:#273238;color:#fff}
+.zone-dialog .zone-btn.active[data-zone="1"]{background:#3e8b69;border-color:#3e8b69}
+.zone-dialog .zone-btn.active[data-zone="2"]{background:#4d83b6;border-color:#4d83b6}
+.zone-dialog .zone-btn.active[data-zone="3"]{background:#8a76b5;border-color:#8a76b5}
+.zone-dialog .zone-btn.active[data-zone="4"]{background:#c18a43;border-color:#c18a43}
+.zone-dialog .zone-btn.active[data-zone="5"]{background:#b65d55;border-color:#b65d55}
+.zone-dialog .clear-zone{background:#fff4f1;color:#a95342}
+.zone-row{background:#fff;border:1px solid #e7eaeb;border-radius:11px}
+.bar{background:#edf0f1}
+.primary-btn{background:#e27a32;color:#fff;box-shadow:0 5px 15px #e27a3230}
+.secondary-btn{background:#fff;border:1px solid #dfe4e5;color:#59676d}
+.history-item{background:#fff;border-color:#e6eaeb}
+footer{color:#9aa3a7}
+@media(max-width:600px){
+ body{background:#e9edef}
+ .app{background:#f8f9f8}
+ .topbar{height:60px;min-height:60px;padding:8px 14px}
+ .brand-icon{width:37px;height:37px;border-radius:11px}
+ .hero{padding:16px 14px 15px}
+ .hero h2{font-size:23px}
+ .summary{gap:9px;margin-top:13px}
+ .summary-card{padding:10px 11px;border-radius:13px}
+ .summary-card strong{font-size:25px}
+ .section{background:#f8f9f8;padding:15px 12px 11px}
+ .section-heading h3{font-size:15px}
+ .calendar-grid{gap:4px}
+ .weekday{font-size:9px;padding:5px 0}
+ .calendar-day{height:clamp(49px,6.6svh,59px);min-height:49px;border-radius:10px;gap:4px}
+ .calendar-day .day-num{font-size:14px}
+ .calendar-day .zone-tag{font-size:8px;padding:3px}
+ .place-mini{font-size:7px}
+ .stats-section{padding:8px 12px 13px}
+ .zone-row{background:#fff;border:1px solid #e7eaeb}
+ .zone-dialog{align-items:flex-end;padding:12px}
+ .zone-dialog-card{border-radius:24px 24px 18px 18px;padding:24px 17px calc(18px + env(safe-area-inset-bottom))}
+ .place-input{height:48px;font-size:16px}
+ .zone-dialog .zone-btn{min-height:51px}
+}
+@media(max-width:360px){.calendar-day{height:46px;min-height:46px}.place-mini{font-size:6px}}
