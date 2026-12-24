@@ -451,3 +451,7 @@ footer{color:#9aa3a7}
  .zone-dialog .zone-btn{min-height:51px}
 }
 @media(max-width:360px){.calendar-day{height:46px;min-height:46px}.place-mini{font-size:6px}}
+
+/* Bouton de validation de la journée */
+.save-day-btn{display:block;width:100%;min-height:46px;margin-top:14px;position:relative;z-index:2;cursor:pointer;touch-action:manipulation}
+.zone-dialog-card{max-height:calc(100dvh - 28px);overflow-y:auto}
