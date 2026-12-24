@@ -16,7 +16,7 @@
 </header>
 <main>
 <section class="hero">
-  <div class="month-row"><div><span class="eyebrow">MON SUIVI</span><h2>Mon mois</h2></div><input type="month" id="monthPicker" hidden><div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent">‹</button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant">›</button></div></div>
+  <div class="month-row"><div><span class="eyebrow">MON SUIVI</span><h2>Mon mois</h2></div><input type="month" id="monthPicker" hidden><div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent">‹</button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant">›</button><button type="button" class="today-nav" id="todayBtn" aria-label="Revenir au mois actuel" title="Mois actuel">●</button></div></div>
   <div class="summary">
     <div class="summary-card"><span>Jours renseignés</span><strong id="filledCount">0 <small>/ 20</small></strong><div class="progress"><i id="progressBar"></i></div></div>
     <div class="summary-card"><span>Jours restants</span><strong id="remainingCount">20</strong><small>objectif indicatif : 20 jours</small></div>
@@ -25,7 +25,7 @@
 <section class="section">
   <div class="section-heading"><div><h3>Calendrier du mois</h3><p>Sélectionne une date puis indique ta zone de déplacement.</p></div><span class="counter" id="dayCounter">0/20</span></div>
   <div class="day-grid calendar-grid" id="dayGrid"></div>
-  <div class="zone-dialog" id="zoneDialog" aria-hidden="true"><div class="zone-dialog-card"><button class="dialog-close" id="closeZoneDialog" aria-label="Fermer">×</button><span class="eyebrow">DATE SÉLECTIONNÉE</span><h4 id="selectedDay">Jour 1</h4><p>Choisis ta zone de déplacement</p><div class="zone-buttons" id="zoneButtons"></div></div></div>
+  <div class="zone-dialog" id="zoneDialog" aria-hidden="true"><div class="zone-dialog-card" role="dialog" aria-modal="true" aria-labelledby="selectedDay"><button class="dialog-close" id="closeZoneDialog" aria-label="Fermer">×</button><span class="eyebrow">DATE SÉLECTIONNÉE</span><h4 id="selectedDay">Jour 1</h4><p>Choisis ta zone de déplacement</p><div class="zone-buttons" id="zoneButtons"></div></div></div>
 </section>
 <section class="section stats-section">
   <div class="section-heading"><div><h3>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
