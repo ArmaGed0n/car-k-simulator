@@ -1,0 +1,9 @@
+{
+  "name": "Suivi BTP — Déplacements",
+  "short_name": "Suivi BTP",
+  "lang": "fr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f6",
+  "theme_color": "#172b35"
+}
