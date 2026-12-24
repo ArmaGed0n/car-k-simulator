@@ -115,6 +115,25 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const shelterRoof=addMesh(new THREE.ConeGeometry(2.4,2.4,4),woodMat,0,1.5,0,shelter);shelterRoof.rotation.y=Math.PI/4;shelterRoof.visible=false;
   const shelterBase=addMesh(new THREE.BoxGeometry(3,.25,2.6),mat(0x765437),0,.2,0,shelter);shelterBase.visible=false;
   const clock=new THREE.Clock();
+  const fullscreenBtn=document.getElementById('fullscreenBtn');
+  if(fullscreenBtn){
+    fullscreenBtn.addEventListener('click',async()=>{
+      try{
+        if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+          await document.documentElement.requestFullscreen();
+        }else if(document.fullscreenElement&&document.exitFullscreen){
+          await document.exitFullscreen();
+        }else{
+          message('Sur mobile, utilise le bouton plein écran du navigateur si disponible.');
+        }
+      }catch(error){message('Le plein écran n’est pas autorisé par ce navigateur.');}
+    });
+    document.addEventListener('fullscreenchange',()=>{
+      fullscreenBtn.textContent=document.fullscreenElement?'⤢ Quitter':'⛶ Plein écran';
+      setTimeout(()=>window.dispatchEvent(new Event('resize')),80);
+    });
+  }
+
   function message(t){$('toast').textContent=t;}
   function updateUI(){
     [['health',player.hp],['hunger',player.hunger],['water',player.water]].forEach(([n,v])=>{$(n+'Val').textContent=Math.ceil(v);$(n+'Bar').style.width=Math.max(0,v)+'%';});
