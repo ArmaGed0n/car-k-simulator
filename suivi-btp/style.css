@@ -63,3 +63,22 @@
  .stats-section{padding-top:2px}
 }
 @media print{.zone-dialog{display:none!important}}
+
+/* Finitions : navigation rapide, zones lisibles et interactions tactiles */
+.today-nav{width:28px;height:28px;border:1px solid #ffffff45;border-radius:9px;background:#ffffff20;color:#f2c66f;font-size:12px;cursor:pointer;flex:0 0 auto}
+.month-nav:focus-visible,.today-nav:focus-visible,.day:focus-visible,.zone-btn:focus-visible,.dialog-close:focus-visible{outline:3px solid #e5b65d;outline-offset:2px}
+.calendar-day{transition:background .15s,border-color .15s,transform .15s}
+.calendar-day:active{transform:scale(.96)}
+.calendar-day:not(.empty-day) .zone-tag{font-weight:900}
+.zone-dialog-card{animation:dialog-in .18s ease-out}
+@keyframes dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.zone-dialog .zone-btn{min-height:48px;transition:transform .12s,box-shadow .12s}
+.zone-dialog .zone-btn:active{transform:scale(.97)}
+.zone-dialog .zone-btn.active{box-shadow:0 0 0 2px #172b3520}
+.zone-dialog .zone-btn[data-zone="1"].active{background:#3e8b69;border-color:#3e8b69}
+.zone-dialog .zone-btn[data-zone="2"].active{background:#4d83b6;border-color:#4d83b6}
+.zone-dialog .zone-btn[data-zone="3"].active{background:#8a76b5;border-color:#8a76b5}
+.zone-dialog .zone-btn[data-zone="4"].active{background:#c18a43;border-color:#c18a43}
+.zone-dialog .zone-btn[data-zone="5"].active{background:#b65d55;border-color:#b65d55}
+@media(max-width:600px){.today-nav{width:25px;height:25px;font-size:10px}.calendar-nav{gap:3px}.calendar-nav strong{min-width:94px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
