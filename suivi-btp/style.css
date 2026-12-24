@@ -82,3 +82,61 @@
 .zone-dialog .zone-btn[data-zone="5"].active{background:#b65d55;border-color:#b65d55}
 @media(max-width:600px){.today-nav{width:25px;height:25px;font-size:10px}.calendar-nav{gap:3px}.calendar-nav strong{min-width:94px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Refonte visuelle : interface plus nette, contrastée et cohérente */
+:root{--ink:#142d38;--muted:#71838a;--line:#e7edef;--bg:#edf2f3;--teal:#167b8c;--gold:#f2c56b}
+body{background:radial-gradient(ellipse at 50% -10%,#dce9eb 0, #edf2f3 52%,#e8eef0 100%)}
+.app{background:#fbfdfd;box-shadow:0 18px 60px #16313d12}
+.topbar{background:#102832;padding-left:clamp(16px,4vw,30px);padding-right:clamp(16px,4vw,30px)}
+.brand-icon{box-shadow:0 5px 14px #0002}
+.hero{background:linear-gradient(135deg,#102832 0%,#1b4653 58%,#226778 100%);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff12;border-radius:50%;right:-95px;top:-135px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05;pointer-events:none}
+.month-row,.summary{position:relative;z-index:1}
+.hero h2{letter-spacing:-.7px}
+.calendar-nav{background:#ffffff18;border-color:#ffffff30;box-shadow:inset 0 1px #ffffff12}
+.summary-card{background:#ffffff13;border:1px solid #ffffff22;box-shadow:0 8px 20px #071a2012;backdrop-filter:blur(8px)}
+.summary-card strong{letter-spacing:-.7px}
+.section{background:#fbfdfd}
+.section-heading h3{letter-spacing:-.25px}
+.section-heading p{line-height:1.45}
+.counter{background:#e5f1f3;color:#176b7c;border:1px solid #d5e8eb}
+.calendar-grid{gap:7px}
+.weekday{font-size:10px;letter-spacing:.25px;color:#71838a;font-weight:850;padding:8px 0}
+.calendar-day{background:#fff;border:1px solid #e4ebed;border-radius:12px;box-shadow:0 2px 5px #18343e08;min-height:68px;gap:7px}
+.calendar-day.weekend{background:#f4f7f8}
+.calendar-day .day-num{font-size:15px;letter-spacing:-.3px}
+.calendar-day.empty-day .zone-tag{background:#f0f3f4;color:#9aa7ab}
+.calendar-day.today{box-shadow:inset 0 0 0 2px var(--gold),0 2px 6px #18343e0a;background:#fffaf0}
+.calendar-day.selected{background:#eaf5f6;border-color:#167b8c;outline:2px solid #167b8c;outline-offset:1px}
+.calendar-day[class*=zone-]{border-color:color-mix(in srgb,var(--zone) 34%,#fff);background:color-mix(in srgb,var(--zone) 5%,#fff)}
+.calendar-day[class*=zone-] .zone-tag{background:color-mix(in srgb,var(--zone) 15%,#fff);color:var(--zone)}
+.zone-dialog{background:#0b2029c9}
+.zone-dialog-card{border:1px solid #ffffffb0;border-radius:24px;padding:27px;box-shadow:0 28px 90px #06182055}
+.zone-dialog-card h4{letter-spacing:-.6px}
+.zone-dialog .zone-btn{box-shadow:0 2px 5px #142d3808}
+.zone-dialog .clear-zone{background:#fff5f4}
+.zone-stats{gap:10px}
+.zone-row{background:#f5f8f8;border:1px solid #edf1f2;border-radius:12px;padding:9px 11px}
+.bar{background:#e6edef;height:8px}
+.bottom-actions{background:#fbfdfd}
+.primary-btn{background:linear-gradient(135deg,#167b8c,#206b7b);box-shadow:0 5px 13px #167b8c25}
+.primary-btn:active,.secondary-btn:active{transform:translateY(1px)}
+.secondary-btn{background:#fff;border-color:#dfe8ea}
+.history-item{background:#fff;border-color:#e7edef;box-shadow:0 2px 7px #18343e06}
+footer{color:#91a1a6}
+@media(max-width:600px){
+ body{background:#edf2f3}
+ .app{background:#fafdfe}
+ .topbar{padding:0 16px}
+ .hero{padding:13px 15px 14px}
+ .summary-card{padding:9px 11px}
+ .section{background:#fafdfe;padding-left:13px;padding-right:13px}
+ .calendar-grid{gap:4px}
+ .weekday{font-size:9px;letter-spacing:0;padding:5px 0}
+ .calendar-day{border-radius:10px;height:clamp(38px,6.2svh,49px);padding:3px 0;gap:3px}
+ .calendar-day .day-num{font-size:14px}
+ .calendar-day .zone-tag{font-size:8px;font-weight:900;border-radius:6px}
+ .stats-section{padding-top:7px}
+ .zone-row{padding:6px 9px;border-radius:10px}
+}
+@media(max-width:360px){.calendar-day .zone-tag{font-size:7px}.calendar-nav strong{min-width:88px}}
