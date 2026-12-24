@@ -1,198 +1,179 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
 (() => {
-  const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-  const W=960,H=600,MAP_W=3200,MAP_H=2400;
-  canvas.width=W;canvas.height=H;
-  const $=id=>document.getElementById(id),keys=new Set();
-  const rand=(a,b)=>a+Math.random()*(b-a);
-  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-  const state={x:1500,y:1200,hp:100,hunger:100,water:100,wood:0,stone:0,berries:0,metal:0,day:1,minutes:480,shelter:false,fire:false,last:0,facing:'down',moving:false,walk:0,attack:0,hitFlash:0};
-  const camera={x:state.x-W/2,y:state.y-H/2};
-  const resources=[],zombies=[],decor=[];
-  let seed=87341;
-  function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  function seeded(a,b){return a+random()*(b-a);}
-  function say(t){$('toast').textContent=t;}
-  function addResource(type,x,y){resources.push({type,x,y,taken:false,phase:random()*6});}
-  // Procedural open world: forest, road, abandoned roadside stop and a lake.
-  for(let i=0;i<210;i++){
-    const x=seeded(80,MAP_W-80),y=seeded(80,MAP_H-80);
-    if(Math.hypot(x-1500,y-1200)<210)continue;
-    addResource(random()<.63?'tree':'rock',x,y);
+  const host=document.getElementById('game');
+  const $=id=>document.getElementById(id);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x9db9a0);
+  scene.fog=new THREE.Fog(0x9db9a0,34,88);
+  const camera=new THREE.PerspectiveCamera(43,1,.1,180);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+  host.appendChild(renderer.domElement);
+  scene.add(new THREE.HemisphereLight(0xdce9d5,0x59604b,2.1));
+  const sun=new THREE.DirectionalLight(0xffedcf,3.0);
+  sun.position.set(-18,30,12);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
+  sun.shadow.bias=-.0003;scene.add(sun);
+  const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
+  const groundMat=mat(0x71865a);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,90),groundMat);
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
+  // Procedural ground texture: small earth and grass flecks.
+  const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;
+  const tc=texCanvas.getContext('2d');tc.fillStyle='#788b5d';tc.fillRect(0,0,512,512);
+  for(let i=0;i<4200;i++){const x=Math.random()*512,y=Math.random()*512;tc.fillStyle=['#536d49','#8b9864','#a2a071','#536b45','#667b50'][i%5];tc.globalAlpha=.13+Math.random()*.24;tc.beginPath();tc.ellipse(x,y,1+Math.random()*3,.7+Math.random()*2,Math.random()*3,0,Math.PI*2);tc.fill();}
+  tc.globalAlpha=1;
+  const groundTexture=new THREE.CanvasTexture(texCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(8,7);groundTexture.colorSpace=THREE.SRGBColorSpace;groundMat.map=groundTexture;groundMat.needsUpdate=true;
+  const treeTrunk=mat(0x64452f),leafMats=[mat(0x365b36),mat(0x466b3d),mat(0x587a43),mat(0x71864b)];
+  const rockMat=mat(0x788079),rockLight=mat(0xa4aaa0),woodMat=mat(0x795638),metalMat=mat(0x505b58);
+  const worldObjects=[],resources=[],zombies=[];
+  const player={x:0,z:0,hp:100,hunger:100,water:100,wood:0,stone:0,berries:0,day:1,time:480,shelter:false,fire:false,attack:0,walk:0,dead:false};
+  const held=new Set();
+  function addMesh(geo,material,x,y,z,parent=scene){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+  function addTree(x,z,scale=1){
+    const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
+    addMesh(new THREE.CylinderGeometry(.22,.34,2.2,8),treeTrunk,0,1.1,0,group);
+    const crown=addMesh(new THREE.SphereGeometry(1.35,12,10),leafMats[Math.floor(Math.random()*leafMats.length)],0,2.65,0,group);crown.scale.set(1,1.1,.95);
+    for(let i=0;i<3;i++){const b=addMesh(new THREE.SphereGeometry(.83,10,8),leafMats[(i+1)%leafMats.length],(Math.random()-.5)*1.3,2.5+Math.random()*.8,(Math.random()-.5)*1.2,group);b.scale.set(1,.9,1);}
+    worldObjects.push({x,z,r:1.05*scale,kind:'tree',group});
+    resources.push({x,z,kind:'tree',mesh:group,taken:false});
   }
-  for(let i=0;i<72;i++)addResource('berry',seeded(100,MAP_W-100),seeded(100,MAP_H-100));
-  for(let i=0;i<18;i++)addResource('crate',seeded(220,MAP_W-220),seeded(220,MAP_H-220));
-  for(let i=0;i<520;i++)decor.push({x:seeded(0,MAP_W),y:seeded(0,MAP_H),r:seeded(1,4),kind:random(),rot:seeded(0,6.28)});
-  for(let i=0;i<13;i++)zombies.push({x:seeded(300,MAP_W-300),y:seeded(300,MAP_H-300),hp:2,phase:seeded(0,6),speed:seeded(14,24),alert:false});
-  const lake={x:2320,y:690,rx:205,ry:118};
-  function onRoad(x,y){const roadY=1370+Math.sin(x/370)*115;return Math.abs(y-roadY)<47;}
+  function addRock(x,z){
+    const geo=new THREE.DodecahedronGeometry(.8,0);const rock=addMesh(geo,rockMat,x,.55,z);rock.scale.set(1.25,.78,.9);rock.rotation.set(Math.random(),Math.random(),Math.random());
+    const chip=addMesh(new THREE.DodecahedronGeometry(.3,0),rockLight,x-.35,.92,z-.2);chip.scale.set(1,.5,.7);
+    worldObjects.push({x,z,r:.9,kind:'rock'});resources.push({x,z,kind:'rock',mesh:rock,taken:false});
+  }
+  function addBerry(x,z){
+    const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+    addMesh(new THREE.SphereGeometry(.43,8,7),mat(0x315a35),0,.45,0,group);
+    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;addMesh(new THREE.SphereGeometry(.12,8,6),mat(i%2?0xa9444d:0xc95760),Math.cos(a)*.3,.5+Math.random()*.18,Math.sin(a)*.3,group);}
+    resources.push({x,z,kind:'berry',mesh:group,taken:false});
+  }
+  function addCrate(x,z){
+    const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
+    addMesh(new THREE.BoxGeometry(1.2,.9,1),woodMat,0,.48,0,group);
+    const strap=addMesh(new THREE.BoxGeometry(1.23,.09,1.03),metalMat,0,.52,0,group);
+    resources.push({x,z,kind:'crate',mesh:group,taken:false});
+  }
+  // Curving dirt road.
+  const roadPoints=[];for(let x=-55;x<=55;x+=5)roadPoints.push(new THREE.Vector3(x,.015,8+Math.sin(x/12)*3));
+  const roadCurve=new THREE.CatmullRomCurve3(roadPoints);
+  const road=addMesh(new THREE.TubeGeometry(roadCurve,140,2.7,8,false),mat(0x927c5d),0,0,0);
+  road.scale.y=.035;road.receiveShadow=true;
+  const roadEdge=addMesh(new THREE.TubeGeometry(roadCurve,140,3.05,8,false),mat(0x5c513e),0,-.035,0);roadEdge.scale.y=.02;
+  // Pond, with visible banks.
+  const bank=addMesh(new THREE.CylinderGeometry(8.7,8.7,.28,48),mat(0x9a8b65),23,.03,-17);bank.scale.z=.58;
+  const pond=addMesh(new THREE.CircleGeometry(8.1,48),mat(0x397d83,.28),23,.2,-17);pond.rotation.x=-Math.PI/2;pond.scale.set(1,.58,1);
+  // Scatter forest and harvestable nodes.
+  for(let i=0;i<145;i++){let x=(Math.random()-.5)*94,z=(Math.random()-.5)*72;if(Math.hypot(x,z)<8||Math.hypot((x-23)/1,(z+17)/.6)<10)continue;if(Math.abs(z-(8+Math.sin(x/12)*3))<4)continue;Math.random()<.68?addTree(x,z,.75+Math.random()*.55):addRock(x,z);}
+  for(let i=0;i<38;i++)addBerry((Math.random()-.5)*86,(Math.random()-.5)*66);
+  for(let i=0;i<12;i++)addCrate((Math.random()-.5)*86,(Math.random()-.5)*66);
+  // Abandoned building with roof, door, windows.
+  const building=new THREE.Group();building.position.set(17,0,12);scene.add(building);
+  addMesh(new THREE.BoxGeometry(9,3.6,7),mat(0x77766b),0,1.8,0,building);
+  const roof=addMesh(new THREE.ConeGeometry(6.7,2.2,4),mat(0x514b43),0,4.6,0,building);roof.rotation.y=Math.PI/4;roof.scale.z=.72;
+  addMesh(new THREE.BoxGeometry(1.35,2.3,.12),mat(0x382f28),0,1.15,3.56,building);
+  for(const x of [-2.7,2.7]){const win=addMesh(new THREE.BoxGeometry(1.5,1.1,.12),mat(0x36494a),x,2.25,3.58,building);addMesh(new THREE.BoxGeometry(1.65,.12,.18),mat(0xb4a58a),x,2.25,3.67,building);}
+  // Player model built from simple 3D shapes.
+  const playerRoot=new THREE.Group();scene.add(playerRoot);
+  const body=addMesh(new THREE.CapsuleGeometry(.43,.85,4,8),mat(0x4d6258),0,1.1,0,playerRoot);
+  const head=addMesh(new THREE.SphereGeometry(.34,16,12),mat(0xc69b78),0,1.95,0,playerRoot);
+  const hair=addMesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x3e332b),0,2.08,0,playerRoot);
+  const backpack=addMesh(new THREE.BoxGeometry(.52,.65,.3),mat(0x806344),0,1.15,-.48,playerRoot);
+  const legs=[];
+  for(const x of [-.22,.22])legs.push(addMesh(new THREE.CapsuleGeometry(.15,.55,3,6),mat(0x343d39),x,.45,0,playerRoot));
+  const zombieMat=mat(0x65745b),zHeadMat=mat(0x98a18a);
+  function addZombie(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);addMesh(new THREE.CapsuleGeometry(.38,.75,4,8),zombieMat,0,1,0,g);addMesh(new THREE.SphereGeometry(.3,12,10),zHeadMat,0,1.83,0,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),-.12,1.86,.27,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),.12,1.86,.27,g);zombies.push({x,z,hp:2,group:g,speed:1.1+Math.random()*.45,phase:Math.random()*6});}
+  for(let i=0;i<9;i++)addZombie((Math.random()-.5)*82,(Math.random()-.5)*62);
+  // Firepit and camp construction point.
+  const campfire=new THREE.Group();campfire.position.set(-5,0,4);scene.add(campfire);
+  addMesh(new THREE.CylinderGeometry(.7,.8,.2,12),mat(0x56564c),0,.1,0,campfire);
+  for(let i=0;i<3;i++){const log=addMesh(new THREE.CylinderGeometry(.12,.12,1.4,8),woodMat,0,.25,0,campfire);log.rotation.z=Math.PI/2;log.rotation.y=i*Math.PI/3;}
+  const flame=addMesh(new THREE.ConeGeometry(.3,.9,8),mat(0xffa33b),0,.75,0,campfire);flame.visible=false;
+  const shelter=new THREE.Group();shelter.position.set(5,0,4);scene.add(shelter);
+  const shelterRoof=addMesh(new THREE.ConeGeometry(2.4,2.4,4),woodMat,0,1.5,0,shelter);shelterRoof.rotation.y=Math.PI/4;shelterRoof.visible=false;
+  const shelterBase=addMesh(new THREE.BoxGeometry(3,.25,2.6),mat(0x765437),0,.2,0,shelter);shelterBase.visible=false;
+  const clock=new THREE.Clock();
+  function message(t){$('toast').textContent=t;}
   function updateUI(){
-    [['health',state.hp],['hunger',state.hunger],['water',state.water]].forEach(([n,v])=>{if($(n+'Val'))$(n+'Val').textContent=Math.ceil(v);if($(n+'Bar'))$(n+'Bar').style.width=Math.max(0,v)+'%';});
-    ['wood','stone','berries'].forEach(k=>$(k).textContent=state[k]);
-    $('dayLabel').textContent='Jour '+state.day;
-    const hh=Math.floor(state.minutes/60)%24,mm=Math.floor(state.minutes%60);
-    $('timeLabel').textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-    $('shelterBtn').disabled=state.shelter||state.wood<5||state.stone<3;
-    $('campBtn').disabled=state.fire||state.wood<4||state.stone<2;
-    $('eatBtn').disabled=state.berries<1||state.hunger>95;
-    $('missionTitle').textContent=!state.shelter?'Construis un abri':!state.fire?'Installe un feu de camp':'Explore et reste en vie';
-    $('missionText').textContent=!state.shelter?'Trouve 5 bois et 3 pierres dans la forêt.':!state.fire?'Récupère 4 bois et 2 pierres supplémentaires.':'Fouille les caisses, bois au lac et évite les rôdeurs.';
-  }
-  function pathRoad(){
-    const left=Math.max(-100,camera.x-100),right=Math.min(MAP_W+100,camera.x+W+100);
-    ctx.lineCap='round';ctx.strokeStyle='#514a3c';ctx.lineWidth=106;ctx.beginPath();
-    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();
-    ctx.strokeStyle='#9b896b';ctx.lineWidth=91;ctx.beginPath();
-    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();
-    ctx.strokeStyle='#c2ad87';ctx.globalAlpha=.6;ctx.lineWidth=2;ctx.setLineDash([12,24]);ctx.beginPath();
-    for(let x=left;x<=right;x+=18){const sx=x-camera.x,sy=1370+Math.sin(x/370)*115-camera.y;if(x===left)ctx.moveTo(sx,sy);else ctx.lineTo(sx,sy);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
-  }
-  function drawGround(){
-    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#667b4c');g.addColorStop(.45,'#718552');g.addColorStop(1,'#536b45');
-    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    decor.forEach((d,i)=>{
-      const sx=d.x-camera.x,sy=d.y-camera.y;if(sx<-12||sy<-12||sx>W+12||sy>H+12)return;
-      ctx.save();ctx.translate(sx,sy);ctx.rotate(d.rot);
-      ctx.fillStyle=d.kind>.52?'#344d32':'#a0a16c';ctx.globalAlpha=.12+d.kind*.13;
-      ctx.beginPath();ctx.ellipse(0,0,d.r*3,d.r*1.5,0,0,Math.PI*2);ctx.fill();
-      if(d.kind<.35){ctx.strokeStyle='#c0b27a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-2,2);ctx.lineTo(1,-3);ctx.moveTo(2,2);ctx.lineTo(4,-2);ctx.stroke();}
-      ctx.restore();
-    });ctx.globalAlpha=1;
-    pathRoad();
-    // Lake and muddy shoreline.
-    const lx=lake.x-camera.x,ly=lake.y-camera.y;
-    ctx.fillStyle='#625d43';ctx.beginPath();ctx.ellipse(lx,ly,lake.rx+18,lake.ry+15,-.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#9a8b63';ctx.beginPath();ctx.ellipse(lx,ly,lake.rx+9,lake.ry+7,-.2,0,Math.PI*2);ctx.fill();
-    const water=ctx.createRadialGradient(lx-55,ly-42,8,lx,ly,240);water.addColorStop(0,'#91b6aa');water.addColorStop(.55,'#477f83');water.addColorStop(1,'#28545e');
-    ctx.fillStyle=water;ctx.beginPath();ctx.ellipse(lx,ly,lake.rx,lake.ry,-.2,0,Math.PI*2);ctx.fill();
-    ctx.save();ctx.beginPath();ctx.ellipse(lx,ly,lake.rx-5,lake.ry-4,-.2,0,Math.PI*2);ctx.clip();
-    for(let i=0;i<34;i++){const x=lx-175+(i*61)%350,y=ly-85+(i*37)%170;ctx.strokeStyle=i%2?'#c4d6c3':'#dce4cb';ctx.globalAlpha=.16;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,10+(i%6)*5,1.5,-.2,0,Math.PI*2);ctx.stroke();}
-    ctx.restore();ctx.globalAlpha=1;
-    // Small abandoned concrete pad beside the road.
-    const bx=1810-camera.x,by=1450-camera.y;
-    ctx.fillStyle='#4b4b42';ctx.fillRect(bx-82,by-45,164,92);ctx.fillStyle='#8c8a78';ctx.fillRect(bx-77,by-40,154,82);
-    ctx.fillStyle='#6b6c60';ctx.fillRect(bx-61,by-28,55,43);ctx.fillStyle='#b0a58a';ctx.fillRect(bx+8,by-28,48,43);
-    ctx.fillStyle='#393d38';ctx.fillRect(bx-57,by-24,47,35);ctx.fillRect(bx+12,by-24,40,35);
-    ctx.strokeStyle='#c7b99b';ctx.lineWidth=3;ctx.strokeRect(bx-77,by-40,154,82);
-  }
-  function drawTree(o){
-    const x=o.x-camera.x,y=o.y-camera.y;
-    ctx.fillStyle='#17251b66';ctx.beginPath();ctx.ellipse(x+7,y+16,31,13,.1,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#604632';ctx.fillRect(x-7,y-9,14,32);
-    ctx.strokeStyle='#a27b53';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,y+1);ctx.lineTo(x-3,y+18);ctx.moveTo(x+3,y-1);ctx.lineTo(x+3,y+14);ctx.stroke();
-    const canopy=ctx.createRadialGradient(x-12,y-27,3,x,y-11,39);canopy.addColorStop(0,'#9ab46a');canopy.addColorStop(.4,'#567849');canopy.addColorStop(1,'#263f2b');
-    ctx.fillStyle=canopy;ctx.beginPath();ctx.arc(x,y-14,31,0,Math.PI*2);ctx.fill();
-    [[-17,-17,14],[7,-31,15],[20,-9,13],[-4,-3,15]].forEach(([dx,dy,r],i)=>{ctx.fillStyle=['#718e51','#68834b','#46683e','#849b5c'][i];ctx.beginPath();ctx.arc(x+dx,y+dy,r,0,Math.PI*2);ctx.fill();});
-    ctx.globalAlpha=.45;ctx.fillStyle='#b7c58a';ctx.beginPath();ctx.arc(x-12,y-25,7,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  }
-  function drawResource(o){
-    if(o.taken)return;const x=o.x-camera.x,y=o.y-camera.y;
-    if(x<-60||y<-60||x>W+60||y>H+60)return;
-    if(o.type==='tree'){drawTree(o);return;}
-    if(o.type==='rock'){
-      ctx.fillStyle='#222e2b66';ctx.beginPath();ctx.ellipse(x+2,y+9,22,8,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#68716b';ctx.beginPath();ctx.moveTo(x-19,y+6);ctx.lineTo(x-14,y-10);ctx.lineTo(x+1,y-17);ctx.lineTo(x+17,y-8);ctx.lineTo(x+20,y+7);ctx.lineTo(x+3,y+14);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#aeb8a9';ctx.beginPath();ctx.moveTo(x-14,y-9);ctx.lineTo(x+1,y-17);ctx.lineTo(x+8,y-5);ctx.lineTo(x-5,y+1);ctx.closePath();ctx.fill();return;
-    }
-    if(o.type==='berry'){
-      ctx.fillStyle='#304d31';ctx.beginPath();ctx.arc(x,y+1,13,0,Math.PI*2);ctx.fill();
-      [[-6,-3],[4,-6],[6,4],[-3,6]].forEach(([dx,dy],i)=>{ctx.fillStyle=i%2?'#a84449':'#d65d5e';ctx.beginPath();ctx.arc(x+dx,y+dy,4,0,Math.PI*2);ctx.fill();});return;
-    }
-    if(o.type==='crate'){
-      ctx.fillStyle='#292d29aa';ctx.fillRect(x-14,y-11,30,25);ctx.fillStyle='#80603e';ctx.fillRect(x-16,y-14,30,25);
-      ctx.strokeStyle='#c39a62';ctx.lineWidth=3;ctx.strokeRect(x-13,y-11,24,19);ctx.beginPath();ctx.moveTo(x-13,y-2);ctx.lineTo(x+11,y-2);ctx.moveTo(x-1,y-11);ctx.lineTo(x-1,y+8);ctx.stroke();
-    }
-  }
-  function drawPlayer(){
-    const x=state.x-camera.x,y=state.y-camera.y,step=state.moving?Math.sin(state.walk*12)*3:0;
-    ctx.fillStyle='#10181177';ctx.beginPath();ctx.ellipse(x+2,y+16,16,7,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#b78d69';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-6,y+9);ctx.lineTo(x-7-step,y+20);ctx.moveTo(x+6,y+9);ctx.lineTo(x+7+step,y+20);ctx.stroke();
-    ctx.fillStyle='#394b4b';ctx.beginPath();ctx.roundRect(x-12,y-5,24,24,7);ctx.fill();
-    ctx.fillStyle='#71806b';ctx.fillRect(x-9,y-2,18,8);ctx.fillStyle='#ad886b';ctx.beginPath();ctx.arc(x,y-12,9,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#42372e';ctx.beginPath();ctx.arc(x,y-16,9,Math.PI,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#242621';if(state.facing!=='up'){const ex=state.facing==='left'?-4:state.facing==='right'?4:-3;ctx.fillRect(x+ex,y-13,2,2);if(state.facing==='down'){ctx.fillRect(x+3,y-13,2,2);}}
-    if(state.attack>0){ctx.strokeStyle='#e7d8b7';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,34,-1.2,1.2);ctx.stroke();}
-  }
-  function drawZombie(z){
-    const x=z.x-camera.x,y=z.y-camera.y;if(x<-35||y<-35||x>W+35||y>H+35)return;
-    ctx.fillStyle='#141b1766';ctx.beginPath();ctx.ellipse(x,y+13,14,6,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#526653';ctx.beginPath();ctx.roundRect(x-10,y-4,20,20,6);ctx.fill();
-    ctx.fillStyle='#87977c';ctx.beginPath();ctx.arc(x,y-10,8,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#4a342e';ctx.fillRect(x-4,y-12,2,2);ctx.fillRect(x+3,y-12,2,2);
-    if(z.hp<2){ctx.strokeStyle='#d2c2a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-9,y-18);ctx.lineTo(x+9,y-18);ctx.stroke();}
-  }
-  function drawWorld(){
-    drawGround();
-    resources.slice().sort((a,b)=>a.y-b.y).forEach(drawResource);
-    zombies.forEach(drawZombie);
-    if(state.shelter){
-      const x=1500-camera.x+70,y=1200-camera.y+25;
-      ctx.fillStyle='#493a2e';ctx.beginPath();ctx.moveTo(x-44,y+25);ctx.lineTo(x,y-30);ctx.lineTo(x+48,y+25);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#98734e';ctx.fillRect(x-35,y+18,70,12);ctx.fillStyle='#332c25';ctx.fillRect(x-10,y+3,20,27);
-    }
-    if(state.fire){const x=1500-camera.x-70,y=1200-camera.y+30;ctx.fillStyle='#4c4a40';ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0a34d';ctx.beginPath();ctx.moveTo(x,y+8);ctx.quadraticCurveTo(x-17,y-10,x,y-24);ctx.quadraticCurveTo(x+17,y-8,x,y+8);ctx.fill();}
-    drawPlayer();
-    const near=resources.find(o=>!o.taken&&dist(o,state)<53);
-    const nearLake=Math.hypot((state.x-lake.x)/1.08,state.y-lake.y)<lake.ry+24;
-    if(near||nearLake){ctx.fillStyle='#fff';ctx.font='bold 14px Nunito';ctx.textAlign='center';ctx.shadowColor='#17251b';ctx.shadowBlur=4;ctx.fillText(near?({tree:'RÉCOLTER · BOIS',rock:'RAMASSER · PIERRE',berry:'CUEILLIR · BAIES',crate:'FOUILLER · CAISSE'}[near.type]):'BOIRE · E',W/2,H/2-48);ctx.shadowBlur=0;}
-    const night=state.minutes<360||state.minutes>1120;
-    if(night){const shade=ctx.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#101d3970');shade.addColorStop(1,'#15243842');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);}
-    if(state.hitFlash>0){ctx.fillStyle='#a53b3155';ctx.fillRect(0,0,W,H);}
+    [['health',player.hp],['hunger',player.hunger],['water',player.water]].forEach(([n,v])=>{$(n+'Val').textContent=Math.ceil(v);$(n+'Bar').style.width=Math.max(0,v)+'%';});
+    ['wood','stone','berries'].forEach(k=>$(k).textContent=player[k]);
+    $('dayLabel').textContent='Jour '+player.day;
+    const h=Math.floor(player.time/60)%24,m=Math.floor(player.time%60);$('timeLabel').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+    $('shelterBtn').disabled=player.shelter||player.wood<5||player.stone<3;
+    $('campBtn').disabled=player.fire||player.wood<4||player.stone<2;
+    $('eatBtn').disabled=player.berries<1||player.hunger>95;
+    $('missionTitle').textContent=!player.shelter?'Construis ton premier abri':!player.fire?'Installe un feu de camp':'Explore et reste en vie';
+    $('missionText').textContent=!player.shelter?'Trouve 5 bois et 3 pierres dans la forêt.':!player.fire?'Récupère 4 bois et 2 pierres supplémentaires.':'Explore la zone, fouille les caisses et évite les rôdeurs.';
   }
   function interact(){
-    const pond=Math.hypot((state.x-lake.x)/1.08,state.y-lake.y);
-    if(pond<lake.ry+30&&state.water<100){state.water=Math.min(100,state.water+48);say('Tu as bu au bord du lac. Hydratation restaurée.');updateUI();return;}
-    const o=resources.find(r=>!r.taken&&dist(r,state)<54);
-    if(!o){say('Rien à récupérer ici. Explore les environs.');return;}
-    o.taken=true;
-    if(o.type==='tree'){state.wood+=2;say('+2 bois récupérés.');}
-    if(o.type==='rock'){state.stone+=2;say('+2 pierres récupérées.');}
-    if(o.type==='berry'){state.berries+=2;say('+2 baies cueillies.');}
-    if(o.type==='crate'){state.wood+=Math.floor(rand(1,4));state.stone+=Math.floor(rand(0,3));state.metal+=1;say('Caisse fouillée : matériaux récupérés !');}
+    const nearest=resources.filter(r=>!r.taken).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+    if(!nearest||Math.hypot(nearest.x-player.x,nearest.z-player.z)>3.3){message('Approche-toi d’un arbre, rocher ou caisse.');return;}
+    nearest.taken=true;nearest.mesh.visible=false;
+    if(nearest.kind==='tree'){player.wood+=2;message('+2 bois récupérés.');}
+    if(nearest.kind==='rock'){player.stone+=2;message('+2 pierres récupérées.');}
+    if(nearest.kind==='berry'){player.berries+=2;message('+2 baies cueillies.');}
+    if(nearest.kind==='crate'){player.wood+=2;player.stone+=1;message('Caisse fouillée : matériaux récupérés !');}
     updateUI();
   }
   function attack(){
-    if(state.attack>0)return;state.attack=.24;
-    const target=zombies.find(z=>z.hp>0&&dist(z,state)<62);
-    if(target){target.hp--;say(target.hp===0?'Rôdeur neutralisé.':'Tu as repoussé le rôdeur !');}
-    else say('Aucun rôdeur à portée.');
+    if(player.attack>0)return;player.attack=.32;
+    const z=zombies.find(v=>v.hp>0&&Math.hypot(v.x-player.x,v.z-player.z)<3.8);
+    if(z){z.hp--;if(z.hp<=0){z.group.visible=false;message('Rôdeur neutralisé.');}else message('Tu as touché le rôdeur !');}
+    else message('Aucun rôdeur à portée.');
   }
-  function move(dx,dy,dt){
-    const speed=190, nx=Math.max(25,Math.min(MAP_W-25,state.x+dx*speed*dt)),ny=Math.max(25,Math.min(MAP_H-25,state.y+dy*speed*dt));
-    // The lake is impassable; keep the player on its shoreline.
-    const ellipse=Math.pow((nx-lake.x)/(lake.rx+14),2)+Math.pow((ny-lake.y)/(lake.ry+14),2);
-    const blocked=resources.some(o=>!o.taken&&(o.type==='tree'||o.type==='rock')&&Math.hypot(nx-o.x,ny-o.y)<(o.type==='tree'?34:27));
-    if(ellipse>1&&!blocked){state.x=nx;state.y=ny;}
+  function move(dx,dz,dt){
+    const speed=6.2,nx=THREE.MathUtils.clamp(player.x+dx*speed*dt,-51,51),nz=THREE.MathUtils.clamp(player.z+dz*speed*dt,-41,41);
+    const lakeD=Math.hypot((nx-23)/8.8,(nz+17)/5.5);
+    if(lakeD<1)return;
+    const blocked=worldObjects.some(o=>Math.hypot(nx-o.x,nz-o.z)<o.r+.55);
+    if(!blocked){player.x=nx;player.z=nz;}
   }
-  function tick(now){
-    if(!state.last)state.last=now;const dt=Math.min((now-state.last)/1000,.05);state.last=now;
-    state.minutes+=dt*2.1;if(state.minutes>=1440){state.minutes-=1440;state.day++;say('Le jour se lève.');}
-    state.hunger=Math.max(0,state.hunger-dt*.17);state.water=Math.max(0,state.water-dt*.23);
-    if(state.hunger===0||state.water===0)state.hp=Math.max(0,state.hp-dt*1.1);
-    state.attack=Math.max(0,state.attack-dt);state.hitFlash=Math.max(0,state.hitFlash-dt);
-    let dx=0,dy=0;if(keys.has('z')||keys.has('w')||keys.has('arrowup'))dy--;if(keys.has('s')||keys.has('arrowdown'))dy++;if(keys.has('q')||keys.has('a')||keys.has('arrowleft'))dx--;if(keys.has('d')||keys.has('arrowright'))dx++;
-    if(dx&&dy){dx*=.707;dy*=.707;}state.moving=!!(dx||dy);
-    if(state.moving){state.walk+=dt;if(Math.abs(dx)>Math.abs(dy))state.facing=dx<0?'left':'right';else state.facing=dy<0?'up':'down';}
-    if(state.hp>0)move(dx,dy,dt);
+  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  new ResizeObserver(resize).observe(host);resize();
+  function frame(){
+    requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
+    player.time+=dt*2.1;if(player.time>=1440){player.time-=1440;player.day++;message('Un nouveau jour commence.');}
+    player.hunger=Math.max(0,player.hunger-dt*.17);player.water=Math.max(0,player.water-dt*.23);
+    if(player.hunger===0||player.water===0)player.hp=Math.max(0,player.hp-dt*1.1);
+    player.attack=Math.max(0,player.attack-dt);
+    let dx=0,dz=0;if(held.has('up'))dz--;if(held.has('down'))dz++;if(held.has('left'))dx--;if(held.has('right'))dx++;
+    if(dx&&dz){dx*=.707;dz*=.707;}
+    if(player.hp>0&&(dx||dz)){
+      move(dx,dz,dt);player.walk+=dt*10;
+      playerRoot.rotation.y=Math.atan2(dx,dz);
+      legs[0].rotation.x=Math.sin(player.walk)*.55;legs[1].rotation.x=-Math.sin(player.walk)*.55;
+    }else{legs.forEach(l=>l.rotation.x*=.8);}
+    playerRoot.position.set(player.x,0,player.z);
     zombies.forEach(z=>{
-      if(z.hp<=0)return;const d=dist(z,state);
-      if(d<260){z.alert=true;const vx=(state.x-z.x)/(d||1),vy=(state.y-z.y)/(d||1);if(d>27){z.x+=vx*z.speed*dt;z.y+=vy*z.speed*dt;}else if(Math.random()<dt*.8){state.hp=Math.max(0,state.hp-4);state.hitFlash=.12;say('Un rôdeur t’a touché ! Éloigne-toi ou repousse-le.');}}
-      else {z.phase+=dt;z.x+=Math.cos(z.phase)*z.speed*.18*dt;z.y+=Math.sin(z.phase*.8)*z.speed*.18*dt;}
+      if(z.hp<=0)return;const d=Math.hypot(player.x-z.x,player.z-z.z);
+      if(d<15){if(d>1.3){const vx=(player.x-z.x)/d,vz=(player.z-z.z)/d;z.x+=vx*z.speed*dt;z.z+=vz*z.speed*dt;z.group.position.set(z.x,0,z.z);z.group.rotation.y=Math.atan2(vx,vz);}else if(Math.random()<dt*.55){player.hp=Math.max(0,player.hp-4);message('Un rôdeur t’a frappé !');}}
+      else{z.phase+=dt;z.x+=Math.cos(z.phase)*.15*dt;z.z+=Math.sin(z.phase*.7)*.15*dt;z.group.position.set(z.x,0,z.z);}
     });
-    camera.x=Math.max(0,Math.min(MAP_W-W,state.x-W/2));camera.y=Math.max(0,Math.min(MAP_H-H,state.y-H/2));
-    drawWorld();updateUI();requestAnimationFrame(tick);
+    flame.visible=player.fire;flame.scale.y=1+Math.sin(now*9)*.18;
+    const target=new THREE.Vector3(player.x,0,player.z);
+    camera.position.lerp(new THREE.Vector3(player.x+11,19,player.z+19),1-Math.exp(-dt*3));
+    camera.lookAt(target);
+    sun.position.set(player.x-18,30,player.z+12);sun.target.position.copy(target);
+    const night=player.time<360||player.time>1120;scene.fog.color.setHex(night?0x263344:0x9db9a0);scene.background.copy(scene.fog.color);
+    renderer.render(scene,camera);updateUI();
   }
-  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();keys.add(k);if(k==='e')interact();if(k===' ')attack();});
-  window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-  const dirs={up:[0,-1,'z'],down:[0,1,'s'],left:[-1,0,'q'],right:[1,0,'d']};
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='w'||k==='z'||k==='arrowup')held.add('up');if(k==='s'||k==='arrowdown')held.add('down');if(k==='a'||k==='q'||k==='arrowleft')held.add('left');if(k==='d'||k==='arrowright')held.add('right');if(k==='e')interact();if(k===' ')attack();});
+  window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(['w','z','arrowup'].includes(k))held.delete('up');if(['s','arrowdown'].includes(k))held.delete('down');if(['a','q','arrowleft'].includes(k))held.delete('left');if(['d','arrowright'].includes(k))held.delete('right');});
   document.querySelectorAll('[data-dir]').forEach(btn=>{
-    const start=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);keys.add(dirs[btn.dataset.dir][2]);};
-    const stop=()=>keys.delete(dirs[btn.dataset.dir][2]);
-    btn.addEventListener('pointerdown',start);btn.addEventListener('pointerup',stop);btn.addEventListener('pointerleave',stop);btn.addEventListener('pointercancel',stop);
+    const dir=btn.dataset.dir;const down=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);held.add(dir);};
+    const up=()=>held.delete(dir);btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
   });
-  $('touchInteract').addEventListener('click',interact);
-  const attackBtn=$('attackBtn');if(attackBtn)attackBtn.addEventListener('click',attack);
-  $('eatBtn').addEventListener('click',()=>{if(state.berries<1)return;state.berries--;state.hunger=Math.min(100,state.hunger+30);say('Tu as mangé des baies.');updateUI();});
-  $('shelterBtn').addEventListener('click',()=>{if(state.shelter||state.wood<5||state.stone<3)return;state.wood-=5;state.stone-=3;state.shelter=true;say('Abri construit près de ton camp de départ.');updateUI();});
-  $('campBtn').addEventListener('click',()=>{if(state.fire||state.wood<4||state.stone<2)return;state.wood-=4;state.stone-=2;state.fire=true;say('Feu de camp installé.');updateUI();});
-  updateUI();requestAnimationFrame(tick);
+  $('touchInteract').addEventListener('click',interact);$('attackBtn').addEventListener('click',attack);
+  $('eatBtn').addEventListener('click',()=>{if(player.berries<1)return;player.berries--;player.hunger=Math.min(100,player.hunger+30);message('Tu as mangé des baies.');updateUI();});
+  $('shelterBtn').addEventListener('click',()=>{if(player.shelter||player.wood<5||player.stone<3)return;player.wood-=5;player.stone-=3;player.shelter=true;shelterRoof.visible=true;shelterBase.visible=true;message('Abri construit !');updateUI();});
+  $('campBtn').addEventListener('click',()=>{if(player.fire||player.wood<4||player.stone<2)return;player.wood-=4;player.stone-=2;player.fire=true;message('Feu de camp allumé !');updateUI();});
+  updateUI();frame();
 })();
