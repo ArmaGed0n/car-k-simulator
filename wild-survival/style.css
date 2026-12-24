@@ -1,228 +1,44 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-(() => {
-  const host=document.getElementById('game');
-  const $=id=>document.getElementById(id);
-  const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x9db9a0);
-  scene.fog=new THREE.Fog(0x9db9a0,34,88);
-  const camera=new THREE.PerspectiveCamera(43,1,.1,180);
-  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.15;
-  host.appendChild(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xdce9d5,0x59604b,2.1));
-  const sun=new THREE.DirectionalLight(0xffedcf,3.0);
-  sun.position.set(-18,30,12);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
-  sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
-  sun.shadow.bias=-.0003;scene.add(sun);
-  const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-  const groundMat=mat(0x71865a);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,90),groundMat);
-  ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-  // Procedural ground texture: small earth and grass flecks.
-  const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;
-  const tc=texCanvas.getContext('2d');tc.fillStyle='#788b5d';tc.fillRect(0,0,512,512);
-  for(let i=0;i<4200;i++){const x=Math.random()*512,y=Math.random()*512;tc.fillStyle=['#536d49','#8b9864','#a2a071','#536b45','#667b50'][i%5];tc.globalAlpha=.13+Math.random()*.24;tc.beginPath();tc.ellipse(x,y,1+Math.random()*3,.7+Math.random()*2,Math.random()*3,0,Math.PI*2);tc.fill();}
-  tc.globalAlpha=1;
-  const groundTexture=new THREE.CanvasTexture(texCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(8,7);groundTexture.colorSpace=THREE.SRGBColorSpace;groundMat.map=groundTexture;groundMat.needsUpdate=true;
-  const treeTrunk=mat(0x64452f),leafMats=[mat(0x365b36),mat(0x466b3d),mat(0x587a43),mat(0x71864b)];
-  const rockMat=mat(0x788079),rockLight=mat(0xa4aaa0),woodMat=mat(0x795638),metalMat=mat(0x505b58);
-  const worldObjects=[],resources=[],zombies=[];
-  const player={x:0,z:0,hp:100,hunger:100,water:100,wood:0,stone:0,berries:0,day:1,time:480,shelter:false,fire:false,attack:0,walk:0,dead:false};
-  const held=new Set();
-  function addMesh(geo,material,x,y,z,parent=scene){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
-  function addTree(x,z,scale=1){
-    const group=new THREE.Group();group.position.set(x,0,z);group.scale.setScalar(scale);scene.add(group);
-    addMesh(new THREE.CylinderGeometry(.22,.34,2.2,8),treeTrunk,0,1.1,0,group);
-    const crown=addMesh(new THREE.SphereGeometry(1.35,12,10),leafMats[Math.floor(Math.random()*leafMats.length)],0,2.65,0,group);crown.scale.set(1,1.1,.95);
-    for(let i=0;i<3;i++){const b=addMesh(new THREE.SphereGeometry(.83,10,8),leafMats[(i+1)%leafMats.length],(Math.random()-.5)*1.3,2.5+Math.random()*.8,(Math.random()-.5)*1.2,group);b.scale.set(1,.9,1);}
-    worldObjects.push({x,z,r:1.05*scale,kind:'tree',group});
-    resources.push({x,z,kind:'tree',mesh:group,taken:false});
-  }
-  function addRock(x,z){
-    const geo=new THREE.DodecahedronGeometry(.8,0);const rock=addMesh(geo,rockMat,x,.55,z);rock.scale.set(1.25,.78,.9);rock.rotation.set(Math.random(),Math.random(),Math.random());
-    const chip=addMesh(new THREE.DodecahedronGeometry(.3,0),rockLight,x-.35,.92,z-.2);chip.scale.set(1,.5,.7);
-    worldObjects.push({x,z,r:.9,kind:'rock'});resources.push({x,z,kind:'rock',mesh:rock,taken:false});
-  }
-  function addBerry(x,z){
-    const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
-    addMesh(new THREE.SphereGeometry(.43,8,7),mat(0x315a35),0,.45,0,group);
-    for(let i=0;i<5;i++){const a=i*Math.PI*2/5;addMesh(new THREE.SphereGeometry(.12,8,6),mat(i%2?0xa9444d:0xc95760),Math.cos(a)*.3,.5+Math.random()*.18,Math.sin(a)*.3,group);}
-    resources.push({x,z,kind:'berry',mesh:group,taken:false});
-  }
-  function addCrate(x,z){
-    const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
-    addMesh(new THREE.BoxGeometry(1.2,.9,1),woodMat,0,.48,0,group);
-    const strap=addMesh(new THREE.BoxGeometry(1.23,.09,1.03),metalMat,0,.52,0,group);
-    resources.push({x,z,kind:'crate',mesh:group,taken:false});
-  }
-  // Curving dirt road.
-  const roadPoints=[];for(let x=-55;x<=55;x+=5)roadPoints.push(new THREE.Vector3(x,.015,8+Math.sin(x/12)*3));
-  const roadCurve=new THREE.CatmullRomCurve3(roadPoints);
-  const road=addMesh(new THREE.TubeGeometry(roadCurve,140,2.7,8,false),mat(0x927c5d),0,0,0);
-  road.scale.y=.035;road.receiveShadow=true;
-  const roadEdge=addMesh(new THREE.TubeGeometry(roadCurve,140,3.05,8,false),mat(0x5c513e),0,-.035,0);roadEdge.scale.y=.02;
-  // Pond, with visible banks.
-  const bank=addMesh(new THREE.CylinderGeometry(8.7,8.7,.28,48),mat(0x9a8b65),23,.03,-17);bank.scale.z=.58;
-  const pond=addMesh(new THREE.CircleGeometry(8.1,48),mat(0x397d83,.28),23,.2,-17);pond.rotation.x=-Math.PI/2;pond.scale.set(1,.58,1);
-  // Scatter forest and harvestable nodes.
-  for(let i=0;i<145;i++){let x=(Math.random()-.5)*94,z=(Math.random()-.5)*72;if(Math.hypot(x,z)<8||Math.hypot((x-23)/1,(z+17)/.6)<10)continue;if(Math.abs(z-(8+Math.sin(x/12)*3))<4)continue;Math.random()<.68?addTree(x,z,.75+Math.random()*.55):addRock(x,z);}
-  for(let i=0;i<38;i++)addBerry((Math.random()-.5)*86,(Math.random()-.5)*66);
-  for(let i=0;i<12;i++)addCrate((Math.random()-.5)*86,(Math.random()-.5)*66);
-  // Abandoned building with roof, door, windows.
-  const building=new THREE.Group();building.position.set(17,0,12);scene.add(building);
-  addMesh(new THREE.BoxGeometry(9,3.6,7),mat(0x77766b),0,1.8,0,building);
-  const roof=addMesh(new THREE.ConeGeometry(6.7,2.2,4),mat(0x514b43),0,4.6,0,building);roof.rotation.y=Math.PI/4;roof.scale.z=.72;
-  addMesh(new THREE.BoxGeometry(1.35,2.3,.12),mat(0x382f28),0,1.15,3.56,building);
-  for(const x of [-2.7,2.7]){const win=addMesh(new THREE.BoxGeometry(1.5,1.1,.12),mat(0x36494a),x,2.25,3.58,building);addMesh(new THREE.BoxGeometry(1.65,.12,.18),mat(0xb4a58a),x,2.25,3.67,building);}
-  // Player model built from simple 3D shapes.
-  const playerRoot=new THREE.Group();scene.add(playerRoot);
-  const body=addMesh(new THREE.CapsuleGeometry(.43,.85,4,8),mat(0x4d6258),0,1.1,0,playerRoot);
-  const head=addMesh(new THREE.SphereGeometry(.34,16,12),mat(0xc69b78),0,1.95,0,playerRoot);
-  const hair=addMesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x3e332b),0,2.08,0,playerRoot);
-  const backpack=addMesh(new THREE.BoxGeometry(.52,.65,.3),mat(0x806344),0,1.15,-.48,playerRoot);
-  const legs=[];
-  for(const x of [-.22,.22])legs.push(addMesh(new THREE.CapsuleGeometry(.15,.55,3,6),mat(0x343d39),x,.45,0,playerRoot));
-  const zombieMat=mat(0x65745b),zHeadMat=mat(0x98a18a);
-  function addZombie(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);addMesh(new THREE.CapsuleGeometry(.38,.75,4,8),zombieMat,0,1,0,g);addMesh(new THREE.SphereGeometry(.3,12,10),zHeadMat,0,1.83,0,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),-.12,1.86,.27,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),.12,1.86,.27,g);zombies.push({x,z,hp:2,group:g,speed:1.1+Math.random()*.45,phase:Math.random()*6});}
-  for(let i=0;i<9;i++)addZombie((Math.random()-.5)*82,(Math.random()-.5)*62);
-  // Firepit and camp construction point.
-  const campfire=new THREE.Group();campfire.position.set(-5,0,4);scene.add(campfire);
-  addMesh(new THREE.CylinderGeometry(.7,.8,.2,12),mat(0x56564c),0,.1,0,campfire);
-  for(let i=0;i<3;i++){const log=addMesh(new THREE.CylinderGeometry(.12,.12,1.4,8),woodMat,0,.25,0,campfire);log.rotation.z=Math.PI/2;log.rotation.y=i*Math.PI/3;}
-  const flame=addMesh(new THREE.ConeGeometry(.3,.9,8),mat(0xffa33b),0,.75,0,campfire);flame.visible=false;
-  const shelter=new THREE.Group();shelter.position.set(5,0,4);scene.add(shelter);
-  const shelterRoof=addMesh(new THREE.ConeGeometry(2.4,2.4,4),woodMat,0,1.5,0,shelter);shelterRoof.rotation.y=Math.PI/4;shelterRoof.visible=false;
-  const shelterBase=addMesh(new THREE.BoxGeometry(3,.25,2.6),mat(0x765437),0,.2,0,shelter);shelterBase.visible=false;
-  const clock=new THREE.Clock();
-  function message(t){$('toast').textContent=t;}
-  function updateUI(){
-    [['health',player.hp],['hunger',player.hunger],['water',player.water]].forEach(([n,v])=>{$(n+'Val').textContent=Math.ceil(v);$(n+'Bar').style.width=Math.max(0,v)+'%';});
-    ['wood','stone','berries'].forEach(k=>$(k).textContent=player[k]);
-    $('dayLabel').textContent='Jour '+player.day;
-    const h=Math.floor(player.time/60)%24,m=Math.floor(player.time%60);$('timeLabel').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
-    $('shelterBtn').disabled=player.shelter||player.wood<5||player.stone<3;
-    $('campBtn').disabled=player.fire||player.wood<4||player.stone<2;
-    $('eatBtn').disabled=player.berries<1||player.hunger>95;
-    $('missionTitle').textContent=!player.shelter?'Construis ton premier abri':!player.fire?'Installe un feu de camp':'Explore et reste en vie';
-    $('missionText').textContent=!player.shelter?'Trouve 5 bois et 3 pierres dans la forêt.':!player.fire?'Récupère 4 bois et 2 pierres supplémentaires.':'Explore la zone, fouille les caisses et évite les rôdeurs.';
-  }
-  function interact(){
-    const nearest=resources.filter(r=>!r.taken).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
-    if(!nearest||Math.hypot(nearest.x-player.x,nearest.z-player.z)>3.3){message('Approche-toi d’un arbre, rocher ou caisse.');return;}
-    nearest.taken=true;nearest.mesh.visible=false;
-    if(nearest.kind==='tree'){player.wood+=2;message('+2 bois récupérés.');}
-    if(nearest.kind==='rock'){player.stone+=2;message('+2 pierres récupérées.');}
-    if(nearest.kind==='berry'){player.berries+=2;message('+2 baies cueillies.');}
-    if(nearest.kind==='crate'){player.wood+=2;player.stone+=1;message('Caisse fouillée : matériaux récupérés !');}
-    updateUI();
-  }
-  function attack(){
-    if(player.attack>0)return;player.attack=.32;
-    const z=zombies.find(v=>v.hp>0&&Math.hypot(v.x-player.x,v.z-player.z)<3.8);
-    if(z){z.hp--;if(z.hp<=0){z.group.visible=false;message('Rôdeur neutralisé.');}else message('Tu as touché le rôdeur !');}
-    else message('Aucun rôdeur à portée.');
-  }
-  function move(dx,dz,dt){
-    const speed=6.2,nx=THREE.MathUtils.clamp(player.x+dx*speed*dt,-51,51),nz=THREE.MathUtils.clamp(player.z+dz*speed*dt,-41,41);
-    const lakeD=Math.hypot((nx-23)/8.8,(nz+17)/5.5);
-    if(lakeD<1)return;
-    const blocked=worldObjects.some(o=>Math.hypot(nx-o.x,nz-o.z)<o.r+.55);
-    if(!blocked){player.x=nx;player.z=nz;}
-  }
-  function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-  new ResizeObserver(resize).observe(host);resize();
-  function frame(){
-    requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
-    player.time+=dt*2.1;if(player.time>=1440){player.time-=1440;player.day++;message('Un nouveau jour commence.');}
-    player.hunger=Math.max(0,player.hunger-dt*.17);player.water=Math.max(0,player.water-dt*.23);
-    if(player.hunger===0||player.water===0)player.hp=Math.max(0,player.hp-dt*1.1);
-    player.attack=Math.max(0,player.attack-dt);
-    let dx=0,dz=0;if(held.has('up'))dz--;if(held.has('down'))dz++;if(held.has('left'))dx--;if(held.has('right'))dx++;
-    if(dx&&dz){dx*=.707;dz*=.707;}
-    if(player.hp>0&&(dx||dz)){
-      move(dx,dz,dt);player.walk+=dt*10;
-      playerRoot.rotation.y=Math.atan2(dx,dz);
-      legs[0].rotation.x=Math.sin(player.walk)*.55;legs[1].rotation.x=-Math.sin(player.walk)*.55;
-    }else{legs.forEach(l=>l.rotation.x*=.8);}
-    playerRoot.position.set(player.x,0,player.z);
-    zombies.forEach(z=>{
-      if(z.hp<=0)return;const d=Math.hypot(player.x-z.x,player.z-z.z);
-      if(d<15){if(d>1.3){const vx=(player.x-z.x)/d,vz=(player.z-z.z)/d;z.x+=vx*z.speed*dt;z.z+=vz*z.speed*dt;z.group.position.set(z.x,0,z.z);z.group.rotation.y=Math.atan2(vx,vz);}else if(Math.random()<dt*.55){player.hp=Math.max(0,player.hp-4);message('Un rôdeur t’a frappé !');}}
-      else{z.phase+=dt;z.x+=Math.cos(z.phase)*.15*dt;z.z+=Math.sin(z.phase*.7)*.15*dt;z.group.position.set(z.x,0,z.z);}
-    });
-    flame.visible=player.fire;flame.scale.y=1+Math.sin(now*9)*.18;
-    const target=new THREE.Vector3(player.x,0,player.z);
-    camera.position.lerp(new THREE.Vector3(player.x+11,19,player.z+19),1-Math.exp(-dt*3));
-    camera.lookAt(target);
-    sun.position.set(player.x-18,30,player.z+12);sun.target.position.copy(target);
-    const night=player.time<360||player.time>1120;scene.fog.color.setHex(night?0x263344:0x9db9a0);scene.background.copy(scene.fog.color);
-    renderer.render(scene,camera);updateUI();
-  }
-  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='w'||k==='z'||k==='arrowup')held.add('up');if(k==='s'||k==='arrowdown')held.add('down');if(k==='a'||k==='q'||k==='arrowleft')held.add('left');if(k==='d'||k==='arrowright')held.add('right');if(k==='e')interact();if(k===' ')attack();});
-  window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(['w','z','arrowup'].includes(k))held.delete('up');if(['s','arrowdown'].includes(k))held.delete('down');if(['a','q','arrowleft'].includes(k))held.delete('left');if(['d','arrowright'].includes(k))held.delete('right');});
-  document.querySelectorAll('[data-dir]').forEach(btn=>{
-    const dir=btn.dataset.dir;const down=e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);held.add(dir);};
-    const up=()=>held.delete(dir);btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
-  });
-  $('touchInteract').addEventListener('click',interact);$('attackBtn').addEventListener('click',attack);
-  $('eatBtn').addEventListener('click',()=>{if(player.berries<1)return;player.berries--;player.hunger=Math.min(100,player.hunger+30);message('Tu as mangé des baies.');updateUI();});
-  $('shelterBtn').addEventListener('click',()=>{if(player.shelter||player.wood<5||player.stone<3)return;player.wood-=5;player.stone-=3;player.shelter=true;shelterRoof.visible=true;shelterBase.visible=true;message('Abri construit !');updateUI();});
-  $('campBtn').addEventListener('click',()=>{if(player.fire||player.wood<4||player.stone<2)return;player.wood-=4;player.stone-=2;player.fire=true;message('Feu de camp allumé !');updateUI();});
-  updateUI();frame();
-})();
-/* Mode immersion : la carte occupe tout l'écran, l'interface flotte au-dessus. */
-html,body{width:100%;height:100%;min-height:100%;overflow:hidden;background:#18231d}
-.app{width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;position:relative}
-.topbar{position:fixed;z-index:20;top:10px;left:12px;right:12px;margin:0;pointer-events:none}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{font-family:Nunito,system-ui,sans-serif;color:#f4f4e9;background:#17231b;font-synthesis:none}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:#17231b}
+.app{width:100%;height:100vh;height:100dvh;max-width:none;min-height:0;margin:0;padding:0;position:relative;overflow:hidden}
+.topbar{position:fixed;z-index:20;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;pointer-events:none}
 .topbar>*{pointer-events:auto}
-.brand{padding:7px 12px 7px 7px;border-radius:16px;background:#17251ddd;color:#f3f5e9;backdrop-filter:blur(10px);box-shadow:0 4px 18px #0005}
-.brand-icon{width:38px;height:38px;font-size:21px;border-radius:12px}
-.brand h1{font-size:18px;color:#fff}.brand p{font-size:10px;color:#c1cfbd}
-.day-pill{background:#17251ddd;color:#fff;border-color:#ffffff30;backdrop-filter:blur(10px)}
-.day-pill span:last-child{color:#d5dfd1}
+.brand{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:14px;background:#17251ddd;color:#f3f5e9;backdrop-filter:blur(10px);box-shadow:0 4px 18px #0005}
+.brand-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#d6edcf;font-size:20px}
+.brand h1{font-size:16px;line-height:1;margin:0;font-weight:900;color:#fff}.brand p{margin:4px 0 0;color:#c1cfbd;font-size:9px}
+.day-pill{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #ffffff30;border-radius:999px;background:#17251ddd;color:#fff;backdrop-filter:blur(10px);font-size:11px;white-space:nowrap}.day-pill span:last-child{color:#d5dfd1}
+.fullscreen-btn{border:1px solid #ffffff35;border-radius:10px;padding:8px 10px;background:#17251ddd;color:white;font:800 11px Nunito;white-space:nowrap;cursor:pointer;backdrop-filter:blur(10px)}
 .game-layout{display:block;width:100%;height:100%;position:relative}
 .world-card{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:#596c49;box-shadow:none}
-.canvas-wrap{position:absolute;inset:0;border:0;border-radius:0;box-shadow:none}
-#game{width:100%;height:100%;aspect-ratio:auto}
-#game canvas{width:100%;height:100%}
-.side-panel{position:fixed;z-index:15;top:76px;left:12px;width:210px;max-height:calc(100dvh - 155px);overflow:auto;display:grid;gap:8px;pointer-events:auto}
-.panel{padding:11px 13px;border-radius:14px;background:#17251ddf;border:1px solid #ffffff25;color:#f2f4e9;box-shadow:0 5px 20px #0004;backdrop-filter:blur(10px)}
-.panel h2{font-size:13px;margin:0 0 8px;color:#f4f4e8}
-.stat{margin:7px 0}.stat>div:first-child{font-size:11px}.stat b,.item b{color:#fff}
-.meter{height:7px;background:#ffffff25}
-.inventory{grid-template-columns:1fr 1fr;gap:5px}
-.item{padding:6px 7px;background:#ffffff14;color:#e8eee1;font-size:10px}
-.mission-panel{background:#273321e8;border-color:#d5d69a55}
-.mission-panel strong{font-size:11px;color:#e5e9ad}.mission-panel .tip,.tip{font-size:10px;color:#c0cbbb}
-.actions{gap:5px}.actions h2{margin-bottom:2px}
-.action{padding:7px 9px;border-radius:9px;background:#ffffff18;border-color:#ffffff24;color:#fff;font-size:11px}
-.action small{color:#d0d9c9;font-size:9px}
-.mobile-controls{position:fixed;z-index:18;left:12px;right:12px;bottom:14px;padding:0;pointer-events:none}
-.mobile-controls>*{pointer-events:auto}
-.dpad button,.mobile-actions button{box-shadow:0 3px 12px #0005;border:1px solid #ffffff40}
-.mobile-controls .interact-btn{background:#e2b56c;color:#35291c}
-.mobile-controls .attack-btn{background:#843f37;color:#fff}
-.toast{z-index:10;top:76px;left:50%;background:#17251de8;color:#fff}
-.world-hint{bottom:18px;background:#17251dbb}
+.canvas-wrap{position:absolute;inset:0;overflow:hidden;border:0;border-radius:0;background:#596c49;box-shadow:none}
+#game{display:block;width:100%;height:100%;aspect-ratio:auto;overflow:hidden;touch-action:none}
+#game canvas{display:block;width:100%;height:100%;outline:none}
+.side-panel{position:fixed;z-index:15;top:64px;left:max(8px,env(safe-area-inset-left));width:205px;max-height:calc(100dvh - 150px);overflow:auto;display:grid;gap:7px;pointer-events:auto}
+.panel{padding:10px 12px;border-radius:13px;background:#17251ddf;border:1px solid #ffffff25;color:#f2f4e9;box-shadow:0 5px 20px #0004;backdrop-filter:blur(10px)}
+.panel h2{font-size:12px;margin:0 0 7px;color:#f4f4e8}
+.stat{margin:6px 0}.stat>div:first-child{display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px}.stat b,.item b{color:#fff}
+.meter{height:6px;background:#ffffff25;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;transition:width .2s}
+.health{background:#70bd79}.hunger{background:#efb65c}.water{background:#66b8d5}
+.mission-panel{background:#273321e8;border-color:#d5d69a55}.mission-panel strong{display:block;color:#e5e9ad;font-size:10px;margin:0 0 4px}
+.inventory{display:grid;grid-template-columns:1fr 1fr;gap:4px}.item{display:flex;justify-content:space-between;padding:5px 6px;background:#ffffff14;border-radius:8px;color:#e8eee1;font-size:9px}
+.actions{display:grid;gap:5px}.actions h2{margin-bottom:2px}.action{border:1px solid #ffffff24;background:#ffffff18;border-radius:9px;padding:7px 8px;text-align:left;color:#fff;font:800 10px Nunito;cursor:pointer}.action:disabled{opacity:.42;cursor:not-allowed}.action small{display:block;margin:2px 0 0 20px;color:#d0d9c9;font-size:8px;font-weight:600}
+.tip,.mission-panel .tip{font-size:9px;line-height:1.35;color:#c0cbbb;margin:3px 0 0}
+.toast{position:absolute;z-index:10;top:68px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:999px;background:#17251de8;color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 15px #0005;white-space:nowrap;pointer-events:none}
+.world-hint{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#17251dbb;color:white;padding:6px 10px;border-radius:9px;font-size:10px;white-space:nowrap}
+.mobile-controls{position:fixed;z-index:18;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0;pointer-events:none}
+.mobile-controls>*{pointer-events:auto}.dpad{display:flex;flex-direction:column;align-items:center;gap:5px}.dpad>div{display:flex;gap:5px}
+.mobile-controls button{min-width:44px;height:44px;border:1px solid #ffffff40;border-radius:13px;background:#e8f3e3;color:#31543a;font-size:17px;font-weight:900;box-shadow:0 3px 12px #0005;touch-action:manipulation;user-select:none}
+.mobile-actions{display:flex;gap:7px;flex:1;justify-content:flex-end}
+.mobile-controls .interact-btn{display:grid;place-items:center;min-width:92px;height:56px;padding:0 10px;background:#e2b56c;color:#35291c;font-size:12px}
+.mobile-controls .attack-btn{min-width:92px;height:56px;background:#843f37;color:#fff;font-size:12px}
+.mobile-controls button:active{transform:translateY(2px);box-shadow:none}
 footer{display:none}
-@media(min-width:851px){.side-panel{left:16px;top:82px;width:225px}.mobile-controls{display:none}.topbar{left:16px;right:16px}}
-@media(max-width:850px){.side-panel{top:72px;left:9px;width:185px;max-height:calc(100dvh - 165px)}.panel{padding:9px 10px}.panel h2{font-size:12px}.actions .action{min-height:0}.toast{top:75px}}
-@media(max-width:520px){
-  .topbar{top:7px;left:7px;right:7px}.brand{gap:7px;padding:5px 9px 5px 5px}.brand-icon{width:32px;height:32px;font-size:18px}.brand h1{font-size:15px}.brand p{font-size:9px}
-  .day-pill{padding:7px 9px;font-size:10px}
-  .side-panel{top:58px;left:7px;width:150px;max-height:calc(100dvh - 158px);gap:5px}
-  .panel{padding:7px 8px;border-radius:11px}.panel h2{font-size:11px;margin-bottom:5px}
-  .stat{margin:5px 0}.stat>div:first-child{font-size:9px;margin-bottom:4px}.meter{height:5px}
-  .mission-panel strong{font-size:9px}.mission-panel .tip,.tip{font-size:8px;line-height:1.3}
-  .inventory{gap:3px}.item{font-size:9px;padding:4px 5px}
-  .actions .action{font-size:9px;padding:6px 7px}.action small{font-size:8px;margin-left:19px}
-  .mobile-controls{left:7px;right:7px;bottom:8px}.mobile-controls button{min-width:42px;height:42px}.mobile-controls .interact-btn,.mobile-controls .attack-btn{height:52px;min-width:76px;font-size:11px}
-  .toast{top:auto;bottom:76px;font-size:10px;max-width:70vw}.world-hint{display:none}
-}
+@media(min-width:851px){.side-panel{left:14px;top:68px;width:220px}.mobile-controls{display:none}}
+@media(max-width:850px){.side-panel{top:64px;left:8px;width:178px;max-height:calc(100dvh - 145px)}.panel{padding:8px 9px}.panel h2{font-size:11px}.actions .action{min-height:0}.toast{top:66px}}
+@media(max-width:520px){.topbar{top:max(6px,env(safe-area-inset-top));left:6px;right:6px;gap:5px}.brand{gap:6px;padding:5px 7px 5px 5px}.brand-icon{width:30px;height:30px;font-size:17px}.brand h1{font-size:14px}.brand p{font-size:8px}.day-pill{padding:6px 7px;gap:5px;font-size:9px}.fullscreen-btn{padding:7px 8px;font-size:9px}
+.side-panel{top:53px;left:6px;width:145px;max-height:calc(100dvh - 135px);gap:4px}.panel{padding:6px 7px;border-radius:10px}.panel h2{font-size:10px;margin-bottom:4px}.stat{margin:4px 0}.stat>div:first-child{font-size:8px;margin-bottom:3px}.meter{height:5px}.mission-panel strong{font-size:9px}.mission-panel .tip,.tip{font-size:8px;line-height:1.25}.inventory{gap:3px}.item{font-size:8px;padding:4px}.actions .action{font-size:8px;padding:5px 6px}.action small{font-size:7px;margin-left:17px}.mobile-controls{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));gap:6px}.mobile-controls button{min-width:39px;height:40px;font-size:15px}.mobile-actions{gap:5px}.mobile-controls .interact-btn,.mobile-controls .attack-btn{min-width:72px;height:48px;font-size:10px}.toast{top:auto;bottom:68px;font-size:9px;max-width:70vw;overflow:hidden;text-overflow:ellipsis}.world-hint{display:none}}
+:fullscreen .app{width:100vw;height:100vh}
+:fullscreen .game-layout,:fullscreen .world-card,:fullscreen .canvas-wrap{width:100%;height:100%}
