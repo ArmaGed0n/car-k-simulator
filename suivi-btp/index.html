@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b35">
+<title>Suivi BTP — Déplacements</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">⌂</div><div><h1>Suivi BTP</h1><p>Mes jours de déplacement</p></div></div>
+  <button class="icon-btn" id="exportBtn" title="Exporter en PDF">⇩ <span>PDF</span></button>
+</header>
+<main>
+<section class="hero">
+  <div class="month-row"><div><span class="eyebrow">MON SUIVI</span><h2>Mon mois</h2></div><input type="month" id="monthPicker"></div>
+  <div class="summary">
+    <div class="summary-card"><span>Jours renseignés</span><strong id="filledCount">0 <small>/ 20</small></strong><div class="progress"><i id="progressBar"></i></div></div>
+    <div class="summary-card"><span>Jours restants</span><strong id="remainingCount">20</strong><small>sur la base de 20 jours</small></div>
+  </div>
+</section>
+<section class="section">
+  <div class="section-heading"><div><h3>Mes 20 journées</h3><p>Choisis une zone pour chaque journée travaillée.</p></div><span class="counter" id="dayCounter">0/20</span></div>
+  <div class="day-grid" id="dayGrid"></div>
+  <div class="editor" id="editor">
+    <div><span class="eyebrow">JOUR SÉLECTIONNÉ</span><h4 id="selectedDay">Jour 1</h4></div>
+    <div class="zone-buttons" id="zoneButtons"></div>
+  </div>
+</section>
+<section class="section stats-section">
+  <div class="section-heading"><div><h3>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
+  <div id="zoneStats" class="zone-stats"></div>
+</section>
+<section class="bottom-actions">
+  <button class="secondary-btn" id="clearBtn">↺ Réinitialiser ce mois</button>
+  <button class="primary-btn" id="exportBottom">Exporter le récapitulatif ⇩</button>
+</section>
+<section class="history section">
+ <div class="section-heading"><div><h3>Historique</h3><p>Les mois renseignés sur cet appareil.</p></div></div>
+ <div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div>
+</section>
+</main>
+<footer>Suivi BTP <span>•</span> Tes déplacements, simplement.</footer>
+</div>
+<script src="app.js"></script>
+</body></html>
