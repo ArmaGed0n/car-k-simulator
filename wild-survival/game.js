@@ -20,17 +20,19 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   sun.position.set(-18,30,12);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
-  sun.shadow.bias=-.0003;scene.add(sun);
+  sun.shadow.bias=-.0003;scene.add(sun);scene.add(sun.target);
   const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
   const groundMat=mat(0x71865a);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(110,90),groundMat);
   ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-  // Procedural ground texture: small earth and grass flecks.
-  const texCanvas=document.createElement('canvas');texCanvas.width=512;texCanvas.height=512;
-  const tc=texCanvas.getContext('2d');tc.fillStyle='#788b5d';tc.fillRect(0,0,512,512);
-  for(let i=0;i<4200;i++){const x=Math.random()*512,y=Math.random()*512;tc.fillStyle=['#536d49','#8b9864','#a2a071','#536b45','#667b50'][i%5];tc.globalAlpha=.13+Math.random()*.24;tc.beginPath();tc.ellipse(x,y,1+Math.random()*3,.7+Math.random()*2,Math.random()*3,0,Math.PI*2);tc.fill();}
+  // Sol détaillé : terre, herbes, petits cailloux et zones de mousse.
+  const texCanvas=document.createElement('canvas');texCanvas.width=1024;texCanvas.height=1024;
+  const tc=texCanvas.getContext('2d');tc.fillStyle='#777d50';tc.fillRect(0,0,1024,1024);
+  for(let i=0;i<1900;i++){const x=Math.random()*1024,y=Math.random()*1024,r=8+Math.random()*38;const g=tc.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,['#9a9564','#566b43','#887b54','#6f8950'][i%4]);g.addColorStop(1,'#777d50');tc.globalAlpha=.12+Math.random()*.2;tc.fillStyle=g;tc.beginPath();tc.arc(x,y,r,0,Math.PI*2);tc.fill();}
+  for(let i=0;i<18000;i++){const x=Math.random()*1024,y=Math.random()*1024;tc.globalAlpha=.12+Math.random()*.3;tc.strokeStyle=['#405b38','#b0a174','#d0b98a','#4e683b','#92966a'][i%5];tc.lineWidth=.5+Math.random()*1.3;tc.beginPath();tc.moveTo(x,y);tc.lineTo(x+(Math.random()-.5)*5,y-2-Math.random()*7);tc.stroke();}
+  for(let i=0;i<900;i++){const x=Math.random()*1024,y=Math.random()*1024;tc.globalAlpha=.18;tc.fillStyle='#514d3c';tc.beginPath();tc.ellipse(x,y,1+Math.random()*2,.8+Math.random()*1.5,0,0,Math.PI*2);tc.fill();}
   tc.globalAlpha=1;
-  const groundTexture=new THREE.CanvasTexture(texCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(8,7);groundTexture.colorSpace=THREE.SRGBColorSpace;groundMat.map=groundTexture;groundMat.needsUpdate=true;
+  const groundTexture=new THREE.CanvasTexture(texCanvas);groundTexture.wrapS=groundTexture.wrapT=THREE.RepeatWrapping;groundTexture.repeat.set(7,6);groundTexture.colorSpace=THREE.SRGBColorSpace;groundTexture.anisotropy=8;groundMat.map=groundTexture;groundMat.bumpMap=groundTexture;groundMat.bumpScale=.16;groundMat.roughness=1;groundMat.needsUpdate=true;
   const treeTrunk=mat(0x64452f),leafMats=[mat(0x365b36),mat(0x466b3d),mat(0x587a43),mat(0x71864b)];
   const rockMat=mat(0x788079),rockLight=mat(0xa4aaa0),woodMat=mat(0x795638),metalMat=mat(0x505b58);
   const worldObjects=[],resources=[],zombies=[];
@@ -81,14 +83,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const roof=addMesh(new THREE.ConeGeometry(6.7,2.2,4),mat(0x514b43),0,4.6,0,building);roof.rotation.y=Math.PI/4;roof.scale.z=.72;
   addMesh(new THREE.BoxGeometry(1.35,2.3,.12),mat(0x382f28),0,1.15,3.56,building);
   for(const x of [-2.7,2.7]){const win=addMesh(new THREE.BoxGeometry(1.5,1.1,.12),mat(0x36494a),x,2.25,3.58,building);addMesh(new THREE.BoxGeometry(1.65,.12,.18),mat(0xb4a58a),x,2.25,3.67,building);}
-  // Player model built from simple 3D shapes.
+  // Personnage plus travaillé : vêtements superposés, sac, ceinture, bras et bottes.
   const playerRoot=new THREE.Group();scene.add(playerRoot);
-  const body=addMesh(new THREE.CapsuleGeometry(.43,.85,4,8),mat(0x4d6258),0,1.1,0,playerRoot);
-  const head=addMesh(new THREE.SphereGeometry(.34,16,12),mat(0xc69b78),0,1.95,0,playerRoot);
-  const hair=addMesh(new THREE.SphereGeometry(.35,12,8,0,Math.PI*2,0,Math.PI*.48),mat(0x3e332b),0,2.08,0,playerRoot);
-  const backpack=addMesh(new THREE.BoxGeometry(.52,.65,.3),mat(0x806344),0,1.15,-.48,playerRoot);
-  const legs=[];
-  for(const x of [-.22,.22])legs.push(addMesh(new THREE.CapsuleGeometry(.15,.55,3,6),mat(0x343d39),x,.45,0,playerRoot));
+  const skin=mat(0xc99570),shirt=mat(0x596b50),shirtDark=mat(0x3f5140),pants=mat(0x45483d),leather=mat(0x60452f),bootMat=mat(0x302d28);
+  addMesh(new THREE.CapsuleGeometry(.39,.78,6,12),shirt,0,1.13,0,playerRoot);
+  addMesh(new THREE.SphereGeometry(.32,20,16),skin,0,1.91,.015,playerRoot);
+  addMesh(new THREE.SphereGeometry(.335,18,12,0,Math.PI*2,0,Math.PI*.48),mat(0x342c25),0,2.04,-.015,playerRoot);
+  addMesh(new THREE.BoxGeometry(.48,.12,.43),leather,0,.79,.015,playerRoot);
+  addMesh(new THREE.BoxGeometry(.13,.14,.08),mat(0xb49a62),0,.8,.25,playerRoot);
+  const backpack=addMesh(new THREE.BoxGeometry(.52,.68,.32),leather,0,1.2,-.43,playerRoot);
+  addMesh(new THREE.BoxGeometry(.36,.18,.34),mat(0x806343),0,1.0,-.45,playerRoot);
+  const legs=[],arms=[];
+  for(const x of [-.22,.22]){
+    const leg=addMesh(new THREE.CapsuleGeometry(.145,.53,5,8),pants,x,.43,0,playerRoot);legs.push(leg);
+    addMesh(new THREE.BoxGeometry(.25,.2,.4),bootMat,x,.13,.06,playerRoot);
+    const arm=addMesh(new THREE.CapsuleGeometry(.115,.48,5,8),shirtDark,x*1.95,1.16,0,playerRoot);arm.rotation.z=x<0?-.12:.12;arms.push(arm);
+    addMesh(new THREE.SphereGeometry(.12,10,8),skin,x*1.95,.84,.02,playerRoot);
+  }
+  addMesh(new THREE.SphereGeometry(.045,8,8),mat(0x29251f),-.115,1.94,.294,playerRoot);
+  addMesh(new THREE.SphereGeometry(.045,8,8),mat(0x29251f),.115,1.94,.294,playerRoot);
+  addMesh(new THREE.BoxGeometry(.13,.035,.025),mat(0x6d4237),0,1.79,.31,playerRoot);
   const zombieMat=mat(0x65745b),zHeadMat=mat(0x98a18a);
   function addZombie(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);addMesh(new THREE.CapsuleGeometry(.38,.75,4,8),zombieMat,0,1,0,g);addMesh(new THREE.SphereGeometry(.3,12,10),zHeadMat,0,1.83,0,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),-.12,1.86,.27,g);addMesh(new THREE.BoxGeometry(.12,.12,.1),mat(0x9d443e),.12,1.86,.27,g);zombies.push({x,z,hp:2,group:g,speed:1.1+Math.random()*.45,phase:Math.random()*6});}
   for(let i=0;i<9;i++)addZombie((Math.random()-.5)*82,(Math.random()-.5)*62);
