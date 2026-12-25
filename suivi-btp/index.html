@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#172b35">
 <title>Suivi BTP — Déplacements</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=btp2">
 </head>
 <body>
 <div class="app">
@@ -31,6 +31,15 @@
   <div class="section-heading"><div><h3>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
   <div id="zoneStats" class="zone-stats"></div>
 </section>
+<section class="section backup-section">
+  <div class="section-heading"><div><h3>Sauvegarde des données</h3><p>Transfère tes journées vers un autre appareil ou restaure-les plus tard.</p></div></div>
+  <div class="backup-actions">
+    <button type="button" class="secondary-btn" id="backupExport">Télécharger une sauvegarde</button>
+    <button type="button" class="secondary-btn" id="backupImport">Importer une sauvegarde</button>
+    <input type="file" id="backupFile" accept="application/json,.json" hidden>
+  </div>
+  <p class="backup-note">La sauvegarde contient les mois et les lieux enregistrés. Garde le fichier dans un endroit sûr.</p>
+</section>
 <section class="bottom-actions">
   <button class="secondary-btn" id="clearBtn">↺ Réinitialiser ce mois</button>
   <button class="primary-btn" id="exportBottom">Exporter le récapitulatif ⇩</button>
@@ -40,7 +49,8 @@
  <div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div>
 </section>
 </main>
+<p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
 <footer>Suivi BTP <span>•</span> Tes déplacements, simplement.</footer>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=btp2"></script>
 </body></html>
