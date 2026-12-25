@@ -54,11 +54,21 @@
     places = Array.isArray(saved) ? saved.slice() : [];
   }
 
+  function announce(message) {
+    const status = $('statusMessage');
+    if (status) status.textContent = message;
+  }
+
   function save() {
     all[month.value] = data;
     all[month.value + '-places'] = places;
-    localStorage.setItem(STORE, JSON.stringify(all));
-    render();
+    try {
+      localStorage.setItem(STORE, JSON.stringify(all));
+      render();
+      announce('Journée(s) enregistrée(s).');
+    } catch (e) {
+      announce('Enregistrement impossible : stockage insuffisant. Télécharge une sauvegarde.');
+    }
   }
 
   function safe(s) {
@@ -98,6 +108,11 @@
     draftPlace = places[selected - 1] || '';
     $('placeInput').value = draftPlace;
     renderZoneChoices(); // affiche la zone du jour choisi
+    const end = $('endInput');
+    end.min = isoDate(selected);
+    end.max = isoDate(data.length);
+    end.value = isoDate(selected);
+    $('weekendInput').checked = false;
     dialog.classList.add('open');
     dialog.setAttribute('aria-hidden', 'false');
     const active = dialog.querySelector('.zone-btn.active') || dialog.querySelector('.zone-btn');
@@ -151,12 +166,15 @@
         z ? 'zone-' + z : 'empty-day',
         weekend ? 'weekend' : ''
       ].filter(Boolean).join(' ');
-      const tag = z ? 'ZONE ' + z : (places[i] ? safe(places[i]) : (weekend ? 'Repos' : '—'));
+      const place = String(places[i] || '').trim();
+      const tag = z ? 'ZONE ' + z : (place ? 'Sans zone' : (weekend ? 'Repos' : '—'));
+      const detail = place ? '<span class="place-mini">' + safe(place) + '</span>' : '';
+      const accessible = dayLabel + (z ? ', zone ' + z : ', sans zone') + (place ? ', lieu : ' + place : ', aucun lieu');
 
       return '<button type="button" class="' + classes + '" data-day="' + day +
-        '" aria-label="' + dayLabel + (z ? ', zone ' + z : ', aucune zone renseignée') + '">' +
+        '" aria-label="' + safe(accessible) + '">' +
         '<span class="day-num">' + day + '</span>' +
-        '<span class="zone-tag">' + tag + '</span>' +
+        '<span class="zone-tag">' + tag + '</span>' + detail +
         '</button>';
     }).join('');
     $('dayGrid').innerHTML = cells;
@@ -167,12 +185,16 @@
       '<button type="button" class="zone-btn clear-zone" data-zone="0">Effacer</button>';
     renderZoneChoices();
 
-    $('zoneStats').innerHTML = [1, 2, 3, 4, 5].map(zone => {
+    const zoneRows = [1, 2, 3, 4, 5].map(zone => {
       const n = data.filter(v => v === zone).length;
       return '<div class="zone-row zone-' + zone + '"><span>Zone ' + zone + '</span>' +
         '<div class="bar"><i style="width:' + Math.min(100, n / 20 * 100) + '%"></i></div>' +
         '<b>' + n + ' j</b></div>';
     }).join('');
+    const withoutZone = data.reduce((n, z, i) => n + (!z && String(places[i] || '').trim() ? 1 : 0), 0);
+    $('zoneStats').innerHTML = zoneRows +
+      '<div class="zone-row zone-no-zone"><span>Sans zone</span><div class="bar"><i style="width:' +
+      Math.min(100, withoutZone / 20 * 100) + '%"></i></div><b>' + withoutZone + ' j</b></div>';
 
     renderHistory();
   }
@@ -180,7 +202,6 @@
   function renderHistory() {
     const keys = Object.keys(all)
       .filter(k => {
-        // Seules les clés "AAAA-MM" sont des mois (pas les clés "-places")
         if (!/^\d{4}-\d{2}$/.test(k) || k === month.value || !Array.isArray(all[k])) return false;
         return countFilled(all[k], all[k + '-places'] || []) > 0;
       })
@@ -189,21 +210,96 @@
 
     $('historyList').innerHTML = keys.length
       ? keys.map(k => {
-          const count = countFilled(all[k], all[k + '-places'] || []);
-          const perZone = [1, 2, 3, 4, 5]
-            .map(z => all[k].filter(v => v === z).length)
-            .join(' / ');
-          return '<div class="history-item"><strong>' + label(k) + '</strong><small>' +
-            count + ' jour' + (count > 1 ? 's' : '') + ' · ' + perZone + ' par zone</small></div>';
+          const monthPlaces = all[k + '-places'] || [];
+          const count = countFilled(all[k], monthPlaces);
+          const perZone = [1, 2, 3, 4, 5].map(z => all[k].filter(v => v === z).length);
+          const noZone = all[k].reduce((n, z, i) => n + (!z && String(monthPlaces[i] || '').trim() ? 1 : 0), 0);
+          return '<button type="button" class="history-item" data-month="' + k + '"><strong>' + safe(label(k)) + '</strong><small>' +
+            count + ' j · ' + perZone.join(' / ') + ' par zone · ' + noZone + ' sans zone<br><span>Consulter ce mois →</span></small></button>';
         }).join('')
       : '<p class="empty">Aucun autre mois enregistré pour le moment.</p>';
   }
 
+  function isoDate(day) {
+    return month.value + '-' + String(day).padStart(2, '0');
+  }
+
+  function rangeDays() {
+    const end = $('endInput').value;
+    const last = end.startsWith(month.value) ? Number(end.slice(8)) : selected;
+    if (last <= selected) return [selected];
+    const [y, m] = month.value.split('-').map(Number);
+    const days = [];
+    for (let d = selected; d <= Math.min(last, data.length); d++) {
+      const weekday = new Date(y, m - 1, d).getDay();
+      if ($('weekendInput').checked || (weekday !== 0 && weekday !== 6)) days.push(d);
+    }
+    return days;
+  }
+
   function validateDay() {
-    data[selected - 1] = selectedZone;
-    places[selected - 1] = draftPlace.trim();
+    const days = rangeDays();
+    if (!days.length) {
+      announce('Cette période ne contient que des week-ends : coche « Inclure les week-ends ».');
+      return;
+    }
+    const filled = days.filter(d => d !== selected && (data[d - 1] || places[d - 1])).length;
+    if (filled && !confirm(filled + ' journée(s) déjà renseignée(s) seront remplacées. Continuer ?')) return;
+    days.forEach(d => {
+      data[d - 1] = selectedZone;
+      places[d - 1] = draftPlace.trim();
+    });
     save();
     closeDialog();
+  }
+
+  function exportBackup() {
+    const payload = { app: 'Suivi BTP', version: 1, exportedAt: new Date().toISOString(), data: all };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'sauvegarde-suivi-btp-' + month.value + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    announce('Sauvegarde téléchargée. Conserve ce fichier en lieu sûr.');
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const incoming = parsed && parsed.app === 'Suivi BTP' && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+        if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('format');
+        const validKeys = Object.keys(incoming).filter(k => {
+          const match = /^(\d{4})-(\d{2})$/.exec(k);
+          return !!match && Number(match[2]) >= 1 && Number(match[2]) <= 12 && Array.isArray(incoming[k]);
+        });
+        if (!validKeys.length) throw new Error('empty');
+        if (!confirm('Importer ' + validKeys.length + ' mois ? Les mois présents dans la sauvegarde remplaceront les mêmes mois sur cet appareil.')) return;
+        validKeys.forEach(k => {
+          const max = daysInMonth(k);
+          all[k] = Array.from({ length: max }, (_, i) => Math.max(0, Math.min(5, Number(incoming[k][i]) || 0)));
+          const incomingPlaces = incoming[k + '-places'];
+          if (Array.isArray(incomingPlaces)) all[k + '-places'] = incomingPlaces.slice(0, max).map(v => String(v || '').slice(0, 60));
+          else delete all[k + '-places'];
+        });
+        localStorage.setItem(STORE, JSON.stringify(all));
+        loadMonth();
+        render();
+        announce('Sauvegarde importée avec succès.');
+      } catch (e) {
+        announce('Fichier invalide ou incompatible. Choisis une sauvegarde Suivi BTP au format JSON.');
+      } finally {
+        $('backupFile').value = '';
+      }
+    };
+    reader.onerror = () => announce('Lecture du fichier impossible.');
+    reader.readAsText(file);
   }
 
   function shiftMonth(delta) {
@@ -270,6 +366,21 @@
   $('exportBtn').addEventListener('click', () => window.print());
   $('exportBottom').addEventListener('click', () => window.print());
 
+  $('backupExport').addEventListener('click', exportBackup);
+  $('backupImport').addEventListener('click', () => $('backupFile').click());
+  $('backupFile').addEventListener('change', e => importBackup(e.target.files && e.target.files[0]));
+  $('historyList').addEventListener('click', e => {
+    const button = e.target.closest('[data-month]');
+    if (!button) return;
+    month.value = button.dataset.month;
+    month.dispatchEvent(new Event('change'));
+    $('monthTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   loadMonth();
   render();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('Hors ligne indisponible :', err));
+  }
 })();
