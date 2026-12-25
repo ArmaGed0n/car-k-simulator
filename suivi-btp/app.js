@@ -254,7 +254,17 @@
   }
 
   function exportBackup() {
-    const payload = { app: 'Suivi BTP', version: 1, exportedAt: new Date().toISOString(), data: all };
+    const backupData = { ...all };
+    Object.keys(legacy).forEach(key => {
+      if (/^\\d{4}-\\d{2}$/.test(key) && Array.isArray(legacy[key]) && !Array.isArray(backupData[key])) {
+        const converted = blank(key);
+        legacy[key].forEach((value, index) => {
+          if (index < converted.length) converted[index] = Number(value) || 0;
+        });
+        backupData[key] = converted;
+      }
+    });
+    const payload = { app: 'Suivi BTP', version: 1, exportedAt: new Date().toISOString(), data: backupData };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -283,7 +293,7 @@
         if (!confirm('Importer ' + validKeys.length + ' mois ? Les mois présents dans la sauvegarde remplaceront les mêmes mois sur cet appareil.')) return;
         validKeys.forEach(k => {
           const max = daysInMonth(k);
-          all[k] = Array.from({ length: max }, (_, i) => Math.max(0, Math.min(5, Number(incoming[k][i]) || 0)));
+          all[k] = Array.from({ length: max }, (_, i) => Math.max(0, Math.min(5, Math.round(Number(incoming[k][i]) || 0))));
           const incomingPlaces = incoming[k + '-places'];
           if (Array.isArray(incomingPlaces)) all[k + '-places'] = incomingPlaces.slice(0, max).map(v => String(v || '').slice(0, 60));
           else delete all[k + '-places'];
