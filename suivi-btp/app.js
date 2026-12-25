@@ -108,6 +108,11 @@
     draftPlace = places[selected - 1] || '';
     $('placeInput').value = draftPlace;
     renderZoneChoices(); // affiche la zone du jour choisi
+    const end = $('endInput');
+    end.min = isoDate(selected);
+    end.max = isoDate(data.length);
+    end.value = isoDate(selected);
+    $('weekendInput').checked = false;
     dialog.classList.add('open');
     dialog.setAttribute('aria-hidden', 'false');
     const active = dialog.querySelector('.zone-btn.active') || dialog.querySelector('.zone-btn');
@@ -215,9 +220,35 @@
       : '<p class="empty">Aucun autre mois enregistré pour le moment.</p>';
   }
 
+  function isoDate(day) {
+    return month.value + '-' + String(day).padStart(2, '0');
+  }
+
+  function rangeDays() {
+    const end = $('endInput').value;
+    const last = end.startsWith(month.value) ? Number(end.slice(8)) : selected;
+    if (last <= selected) return [selected];
+    const [y, m] = month.value.split('-').map(Number);
+    const days = [];
+    for (let d = selected; d <= Math.min(last, data.length); d++) {
+      const weekday = new Date(y, m - 1, d).getDay();
+      if ($('weekendInput').checked || (weekday !== 0 && weekday !== 6)) days.push(d);
+    }
+    return days;
+  }
+
   function validateDay() {
-    data[selected - 1] = selectedZone;
-    places[selected - 1] = draftPlace.trim();
+    const days = rangeDays();
+    if (!days.length) {
+      announce('Cette période ne contient que des week-ends : coche « Inclure les week-ends ».');
+      return;
+    }
+    const filled = days.filter(d => d !== selected && (data[d - 1] || places[d - 1])).length;
+    if (filled && !confirm(filled + ' journée(s) déjà renseignée(s) seront remplacées. Continuer ?')) return;
+    days.forEach(d => {
+      data[d - 1] = selectedZone;
+      places[d - 1] = draftPlace.trim();
+    });
     save();
     closeDialog();
   }
