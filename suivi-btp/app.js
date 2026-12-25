@@ -256,7 +256,7 @@
   function exportBackup() {
     const backupData = { ...all };
     Object.keys(legacy).forEach(key => {
-      if (/^\\d{4}-\\d{2}$/.test(key) && Array.isArray(legacy[key]) && !Array.isArray(backupData[key])) {
+      if (/^\d{4}-\d{2}$/.test(key) && Array.isArray(legacy[key]) && !Array.isArray(backupData[key])) {
         const converted = blank(key);
         legacy[key].forEach((value, index) => {
           if (index < converted.length) converted[index] = Number(value) || 0;
