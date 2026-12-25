@@ -167,3 +167,19 @@ button:focus-visible{outline:3px solid #f2bd68;outline-offset:2px}
   .calendar-day.selected{outline:none}
   footer{display:none}
 }
+
+
+/* Améliorations : sauvegarde, historique consultable et journées sans zone */
+.zone-no-zone{--zone:#8a969b}
+.zone-no-zone .bar i{background:#8a969b}
+.place-mini{display:block;width:100%;max-width:100%;overflow:hidden;padding:0 2px;color:#66747a;font-size:7px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.history-item{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.history-item:hover{border-color:#efb28b;background:#fffaf6}
+.history-item small span{display:inline-block;margin-top:5px;color:var(--accent-dark);font-weight:850}
+.backup-section{background:#fbfcfc}
+.backup-actions{display:flex;flex-wrap:wrap;gap:9px}
+.backup-actions .secondary-btn{flex:1;min-width:190px}
+.backup-note{margin:11px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.status-message{min-height:18px;margin:0;padding:0 20px;text-align:center;color:#347d5d;font-size:12px;font-weight:700}
+@media(max-width:600px){.backup-actions{flex-direction:column}.backup-actions .secondary-btn{width:100%;min-width:0}.history-item{gap:7px}.history-item small{max-width:60%}}
+@media print{.backup-section,.status-message{display:none!important}}
