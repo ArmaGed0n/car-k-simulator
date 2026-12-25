@@ -197,7 +197,7 @@
   function renderHistory() {
     const keys = Object.keys(all)
       .filter(k => {
-        if (!/^\\d{4}-\\d{2}$/.test(k) || k === month.value || !Array.isArray(all[k])) return false;
+        if (!/^\d{4}-\d{2}$/.test(k) || k === month.value || !Array.isArray(all[k])) return false;
         return countFilled(all[k], all[k + '-places'] || []) > 0;
       })
       .sort()
@@ -245,7 +245,7 @@
         const incoming = parsed && parsed.app === 'Suivi BTP' && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
         if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) throw new Error('format');
         const validKeys = Object.keys(incoming).filter(k => {
-          const match = /^(\\d{4})-(\\d{2})$/.exec(k);
+          const match = /^(\d{4})-(\d{2})$/.exec(k);
           return !!match && Number(match[2]) >= 1 && Number(match[2]) <= 12 && Array.isArray(incoming[k]);
         });
         if (!validKeys.length) throw new Error('empty');
