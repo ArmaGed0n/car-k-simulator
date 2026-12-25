@@ -183,3 +183,8 @@ button:focus-visible{outline:3px solid #f2bd68;outline-offset:2px}
 .status-message{min-height:18px;margin:0;padding:0 20px;text-align:center;color:#347d5d;font-size:12px;font-weight:700}
 @media(max-width:600px){.backup-actions{flex-direction:column}.backup-actions .secondary-btn{width:100%;min-width:0}.history-item{gap:7px}.history-item small{max-width:60%}}
 @media print{.backup-section,.status-message{display:none!important}}
+
+/* Saisie sur une période */
+.weekend-option{display:flex;align-items:center;gap:8px;margin:0 0 15px;color:#526067;font-size:12px}
+.weekend-option input{width:18px;height:18px;accent-color:var(--accent)}
+.zone-dialog .place-input{margin-bottom:12px}
