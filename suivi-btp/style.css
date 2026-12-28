@@ -361,3 +361,18 @@ footer{padding:24px}
 @media(max-width:620px){
   .calendar-day.holiday .holiday-tag{padding:2px 3px;font-size:7px}
 }
+
+/* Icônes vectorielles cohérentes avec le thème graphite / ivoire / orange */
+.brand-icon svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.month-nav svg,.today-nav svg,.icon-btn svg,.metric-icon svg,.section-icon svg,.button-icon{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.month-nav svg{width:32px;height:32px}
+.today-nav svg{width:31px;height:31px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.icon-btn svg{width:24px;height:24px;color:var(--gold)}
+.metric-icon{display:grid;place-items:center}
+.metric-icon svg{width:31px;height:31px}
+.section-heading h3{display:flex;align-items:center;gap:12px}
+.section-icon{display:inline-grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#fff0e4;color:#f0780a}
+.section-icon svg{width:23px;height:23px}
+.button-icon{width:18px;height:18px;vertical-align:middle;margin-right:8px}
+@media(max-width:600px){.brand-icon svg{width:65%;height:65%}.section-icon{flex-basis:33px;width:33px;height:33px}.section-icon svg{width:20px;height:20px}}
