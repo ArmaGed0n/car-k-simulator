@@ -376,3 +376,92 @@ footer{padding:24px}
 .section-icon svg{width:23px;height:23px}
 .button-icon{width:18px;height:18px;vertical-align:middle;margin-right:8px}
 @media(max-width:600px){.brand-icon svg{width:65%;height:65%}.section-icon{flex-basis:33px;width:33px;height:33px}.section-icon svg{width:20px;height:20px}}
+
+
+/* Nouvelle identité des étiquettes de zone : pastilles nettes et lisibles */
+.day .zone-tag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  min-height:22px;
+  max-width:calc(100% - 4px);
+  padding:4px 9px;
+  border:1px solid #e4e6e9;
+  border-radius:999px;
+  background:#f3f4f6;
+  color:#626a75;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.15px;
+  line-height:1;
+  box-shadow:0 1px 2px #171b2408;
+}
+.day .zone-tag::before{
+  content:"";
+  flex:0 0 7px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:currentColor;
+}
+.calendar-day[class*=zone-] .zone-tag{
+  border-color:color-mix(in srgb,var(--zone) 24%,white);
+  background:color-mix(in srgb,var(--zone) 10%,white);
+  color:var(--zone);
+}
+.calendar-day.empty-day .zone-tag::before{background:#aab1b7}
+.calendar-day.empty-day .zone-tag{color:#7a838d}
+.calendar-day.weekend .zone-tag{background:#eceef0;color:#7a838d;border-color:#e1e4e7}
+.calendar-day.selected .zone-tag{box-shadow:0 0 0 1px #fff8}
+.zone-dialog .zone-buttons{gap:10px}
+.zone-dialog .zone-btn{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:54px;
+  border:1px solid #e5e7eb;
+  border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f8f9fa);
+  color:#343b46;
+  font-size:13px;
+  font-weight:850;
+  box-shadow:0 3px 8px #171b2408;
+  transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;
+}
+.zone-dialog .zone-btn::before{
+  content:"";
+  width:10px;height:10px;flex:0 0 10px;
+  border-radius:50%;
+  background:currentColor;
+  box-shadow:0 0 0 4px color-mix(in srgb,currentColor 12%,transparent);
+}
+.zone-dialog .zone-btn:hover{transform:translateY(-1px);border-color:#cfd3d8;box-shadow:0 5px 12px #171b2412}
+.zone-dialog .zone-btn[data-zone="1"]{color:#347d5d;background:#f1f8f4}
+.zone-dialog .zone-btn[data-zone="2"]{color:#4779a8;background:#f1f6fb}
+.zone-dialog .zone-btn[data-zone="3"]{color:#8069aa;background:#f5f2fa}
+.zone-dialog .zone-btn[data-zone="4"]{color:#a87937;background:#fbf6ed}
+.zone-dialog .zone-btn[data-zone="5"]{color:#a8544e;background:#fbf1f0}
+.zone-dialog .zone-btn.active{
+  color:#fff;
+  border-color:var(--ink);
+  background:var(--ink);
+  box-shadow:0 5px 13px #171b2430;
+}
+.zone-dialog .zone-btn.active::before{background:var(--gold);box-shadow:0 0 0 4px #ffb36c25}
+.zone-dialog .zone-btn.active[data-zone="1"]{background:#347d5d;border-color:#347d5d}
+.zone-dialog .zone-btn.active[data-zone="2"]{background:#4779a8;border-color:#4779a8}
+.zone-dialog .zone-btn.active[data-zone="3"]{background:#8069aa;border-color:#8069aa}
+.zone-dialog .zone-btn.active[data-zone="4"]{background:#a87937;border-color:#a87937}
+.zone-dialog .zone-btn.active[data-zone="5"]{background:#a8544e;border-color:#a8544e}
+.zone-dialog .zone-btn.clear-zone{color:#a95342;background:#fff5f2;border-color:#f1d8d1}
+.zone-dialog .zone-btn.clear-zone::before{background:#c66c5a}
+.zone-dialog .zone-btn.clear-zone.active{color:#fff;background:#a95342;border-color:#a95342}
+@media(max-width:620px){
+  .day .zone-tag{min-height:17px;gap:3px;padding:3px 5px;font-size:8px}
+  .day .zone-tag::before{width:5px;height:5px;flex-basis:5px}
+  .zone-dialog .zone-buttons{gap:8px}
+  .zone-dialog .zone-btn{min-height:48px;font-size:12px}
+}
