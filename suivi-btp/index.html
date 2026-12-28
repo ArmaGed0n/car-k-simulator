@@ -6,54 +6,47 @@
 <meta name="theme-color" content="#172b35">
 <title>Suivi BTP — Déplacements</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=btp2">
+<link rel="stylesheet" href="style.css?v=btp3">
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="brand-icon">⌂</div><div><h1>Suivi BTP</h1><p>Mes jours de déplacement</p></div></div>
+  <div class="brand"><div class="brand-icon" aria-hidden="true">⌂</div><div><h1>Suivi BTP</h1><p>Mes jours de déplacement</p></div></div>
+  <div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent">‹</button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant">›</button><button type="button" class="today-nav" id="todayBtn" aria-label="Revenir au mois actuel" title="Mois actuel">▦</button></div>
   <button class="icon-btn" id="exportBtn" title="Exporter en PDF">⇩ <span>PDF</span></button>
 </header>
+<input type="month" id="monthPicker" hidden>
 <main>
+<div class="dashboard-grid">
 <section class="hero">
-  <div class="month-row"><div><span class="eyebrow">MON SUIVI</span><h2>Mon mois</h2></div><input type="month" id="monthPicker" hidden><div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent">‹</button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant">›</button><button type="button" class="today-nav" id="todayBtn" aria-label="Revenir au mois actuel" title="Mois actuel">●</button></div></div>
+  <div class="month-row"><div><span class="eyebrow">MON SUIVI</span><h2>Mon suivi</h2></div></div>
   <div class="summary">
-    <div class="summary-card"><span>Jours renseignés</span><strong id="filledCount">0 <small>/ 20</small></strong><div class="progress"><i id="progressBar"></i></div></div>
-    <div class="summary-card"><span>Jours restants</span><strong id="remainingCount">20</strong><small>objectif indicatif : 20 jours</small></div>
+    <div class="summary-card"><div class="metric-icon">▣</div><span>Jours renseignés</span><strong id="filledCount">0 <small>/ 20</small></strong><div class="progress"><i id="progressBar"></i></div></div>
+    <div class="summary-card"><div class="metric-icon">◷</div><span>Jours restants</span><strong id="remainingCount">20</strong><small>Objectif : 20 jours</small></div>
   </div>
 </section>
-<section class="section">
-  <div class="section-heading"><div><h3>Calendrier du mois</h3><p>Sélectionne une date puis indique ta zone de déplacement.</p></div><span class="counter" id="dayCounter">0/20</span></div>
+<section class="section calendar-section">
+  <div class="section-heading"><div><h3>▦ &nbsp;Calendrier du mois</h3><p>Sélectionnez une date puis indiquez la zone de déplacement.</p></div><span class="counter" id="dayCounter">0 jour renseigné</span></div>
   <div class="day-grid calendar-grid" id="dayGrid"></div>
   <div class="zone-dialog" id="zoneDialog" aria-hidden="true"><div class="zone-dialog-card" role="dialog" aria-modal="true" aria-labelledby="selectedDay"><button class="dialog-close" id="closeZoneDialog" aria-label="Fermer">×</button><span class="eyebrow">DATE SÉLECTIONNÉE</span><h4 id="selectedDay">Jour 1</h4><p>Choisis ta zone et indique le chantier ou la ville.</p><label class="place-label" for="placeInput">Lieu du déplacement</label><input id="placeInput" class="place-input" type="text" maxlength="60" placeholder="Ex. : Lille, chantier rue Nationale" autocomplete="off">
-      <label class="place-label" for="endInput">Jusqu’au (inclus)</label>
-      <input id="endInput" class="place-input" type="date">
-      <label class="weekend-option"><input id="weekendInput" type="checkbox"> Inclure les week-ends</label><div class="zone-buttons" id="zoneButtons"></div><button type="button" class="primary-btn save-day-btn" id="saveDayBtn">Valider la journée</button></div></div>
+      <label class="place-label" for="endInput">Jusqu’au (inclus)</label><input id="endInput" class="place-input" type="date">
+      <label class="weekend-option"><input id="weekendInput" type="checkbox"> Inclure les week-ends</label><div class="zone-buttons" id="zoneButtons"></div><button type="button" class="primary-btn save-day-btn" id="saveDayBtn">Valider ma saisie&nbsp; ›</button></div></div>
 </section>
 <section class="section stats-section">
-  <div class="section-heading"><div><h3>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
+  <div class="section-heading"><div><h3>♦ &nbsp;Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
   <div id="zoneStats" class="zone-stats"></div>
 </section>
 <section class="section backup-section">
   <div class="section-heading"><div><h3>Sauvegarde des données</h3><p>Transfère tes journées vers un autre appareil ou restaure-les plus tard.</p></div></div>
-  <div class="backup-actions">
-    <button type="button" class="secondary-btn" id="backupExport">Télécharger une sauvegarde</button>
-    <button type="button" class="secondary-btn" id="backupImport">Importer une sauvegarde</button>
-    <input type="file" id="backupFile" accept="application/json,.json" hidden>
-  </div>
+  <div class="backup-actions"><button type="button" class="secondary-btn" id="backupExport">Télécharger une sauvegarde</button><button type="button" class="secondary-btn" id="backupImport">Importer une sauvegarde</button><input type="file" id="backupFile" accept="application/json,.json" hidden></div>
   <p class="backup-note">La sauvegarde contient les mois et les lieux enregistrés. Garde le fichier dans un endroit sûr.</p>
 </section>
-<section class="bottom-actions">
-  <button class="secondary-btn" id="clearBtn">↺ Réinitialiser ce mois</button>
-  <button class="primary-btn" id="exportBottom">Exporter le récapitulatif ⇩</button>
-</section>
-<section class="history section">
- <div class="section-heading"><div><h3>Historique</h3><p>Les mois renseignés sur cet appareil.</p></div></div>
- <div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div>
-</section>
+<section class="bottom-actions"><button class="secondary-btn" id="clearBtn">↺ Réinitialiser ce mois</button><button class="primary-btn" id="exportBottom">Exporter le récapitulatif ⇩</button></section>
+<section class="history section"><div class="section-heading"><div><h3>Historique</h3><p>Les mois renseignés sur cet appareil.</p></div></div><div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div></section>
+</div>
 </main>
 <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
 <footer>Suivi BTP <span>•</span> Tes déplacements, simplement.</footer>
 </div>
-<script src="app.js?v=btp2"></script>
+<script src="app.js?v=btp3"></script>
 </body></html>
