@@ -337,3 +337,27 @@ footer{padding:24px}
   -webkit-appearance: none;
   appearance: none;
 }
+
+
+/* Repérage des jours fériés nationaux */
+.calendar-day.holiday{
+  border-color:#f0a36f;
+  background:#fff3e9;
+}
+.calendar-day.holiday .holiday-tag{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  padding:3px 6px;
+  border-radius:7px;
+  background:#ffe0c8;
+  color:#a94708;
+  font-size:9px;
+  font-weight:900;
+  line-height:1.2;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@media(max-width:620px){
+  .calendar-day.holiday .holiday-tag{padding:2px 3px;font-size:7px}
+}

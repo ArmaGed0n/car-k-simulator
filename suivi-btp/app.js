@@ -92,6 +92,42 @@
     });
   }
 
+  // Jours fériés nationaux français (métropole, hors particularités locales).
+  function easterSunday(year) {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const monthNumber = Math.floor((h + l - 7 * m + 114) / 31);
+    const dayNumber = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, monthNumber - 1, dayNumber);
+  }
+
+  function holidayMap(year) {
+    const easter = easterSunday(year);
+    const addDays = n => new Date(year, easter.getMonth(), easter.getDate() + n);
+    const fixed = [
+      ['01-01', "Jour de l'An"], ['05-01', 'Fête du Travail'],
+      ['05-08', 'Victoire 1945'], ['07-14', 'Fête nationale'],
+      ['08-15', 'Assomption'], ['11-01', 'Toussaint'],
+      ['11-11', 'Armistice 1918'], ['12-25', 'Noël']
+    ];
+    const result = {};
+    fixed.forEach(([md, name]) => { result[year + '-' + md] = name; });
+    [[1, 'Lundi de Pâques'], [39, 'Ascension'], [50, 'Lundi de Pentecôte']].forEach(([offset, name]) => {
+      const date = addDays(offset);
+      const key = year + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+      result[key] = name;
+    });
+    return result;
+  }
+
+  function holidayFor(year, monthNumber, day) {
+    const key = year + '-' + String(monthNumber).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    return holidayMap(year)[key] || '';
+  }
+
   function countFilled(zones, placeList) {
     return zones.reduce((n, z, i) => n + (z || String(placeList[i] || '').trim() ? 1 : 0), 0);
   }
@@ -155,6 +191,7 @@
       const date = new Date(year, mon - 1, day);
       const weekend = date.getDay() === 0 || date.getDay() === 6;
       const isToday = date.toDateString() === now.toDateString();
+      const holiday = holidayFor(year, mon, day);
       const dayLabel = date.toLocaleDateString('fr-FR', {
         weekday: 'long', day: 'numeric', month: 'long'
       });
@@ -164,12 +201,14 @@
         selected === day ? 'selected' : '',
         isToday ? 'today' : '',
         z ? 'zone-' + z : 'empty-day',
-        weekend ? 'weekend' : ''
+        weekend ? 'weekend' : '',
+        holiday ? 'holiday' : ''
       ].filter(Boolean).join(' ');
       const place = String(places[i] || '').trim();
       const tag = z ? 'ZONE ' + z : (place ? 'Sans zone' : (weekend ? 'Repos' : '—'));
-      const detail = place ? '<span class="place-mini">' + safe(place) + '</span>' : '';
-      const accessible = dayLabel + (z ? ', zone ' + z : ', sans zone') + (place ? ', lieu : ' + place : ', aucun lieu');
+      const detail = (holiday ? '<span class="holiday-tag" title="' + safe(holiday) + '">Férié</span>' : '') +
+        (place ? '<span class="place-mini">' + safe(place) + '</span>' : '');
+      const accessible = dayLabel + (holiday ? ', jour férié : ' + holiday : '') + (z ? ', zone ' + z : ', sans zone') + (place ? ', lieu : ' + place : ', aucun lieu');
 
       return '<button type="button" class="' + classes + '" data-day="' + day +
         '" aria-label="' + safe(accessible) + '">' +
