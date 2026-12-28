@@ -313,3 +313,27 @@ footer{padding:24px}
  min-width:0;
  max-width:100%;
 }
+
+
+/* Largeur strictement identique des deux champs du formulaire jour */
+.zone-dialog-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.zone-dialog-card > #placeInput,
+.zone-dialog-card > #endInput {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  inline-size: 100% !important;
+  margin-inline: 0;
+}
+.zone-dialog-card > #endInput {
+  -webkit-appearance: none;
+  appearance: none;
+}
