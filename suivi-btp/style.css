@@ -258,3 +258,58 @@ footer{padding:24px}
  .backup-actions{flex-direction:column}.backup-actions .secondary-btn{width:100%;min-width:0}
 }
 @media print{.app{max-width:none;padding:0}.topbar{display:flex;min-height:80px;border-radius:0}.calendar-nav{min-width:0}.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"hero calendar" "stats calendar"}.section,.hero{box-shadow:none}.backup-section,.bottom-actions,.history{display:none!important}}
+
+
+/* Alignement des champs de période et de lieu dans le formulaire du jour */
+#endInput,
+#placeInput,
+#endDate,
+#place,
+.day-dialog input[type="date"],
+.day-dialog input[type="text"]{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.day-dialog .form-row,
+.day-dialog .field-row,
+.day-dialog .date-range-row,
+.day-dialog .place-row{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  width:100%;
+  min-width:0;
+}
+.day-dialog .form-group,
+.day-dialog .field,
+.day-dialog .form-field{
+  min-width:0;
+  width:100%;
+}
+@media(max-width:520px){
+  .day-dialog .form-row,
+  .day-dialog .field-row,
+  .day-dialog .date-range-row,
+  .day-dialog .place-row{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+
+/* Les champs "Lieu" et "Jusqu'au" partagent strictement la même largeur. */
+.zone-dialog-card,
+.zone-dialog-card *{box-sizing:border-box}
+.zone-dialog-card .place-input{
+ display:block;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+}
+.zone-dialog-card input[type="date"].place-input{
+ inline-size:100%;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+}
