@@ -11,9 +11,9 @@
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M7 22 24 8l17 14v18H29V28H19v12H7z"/><path d="M4 23 24 6l20 17"/></svg></div><div><h1>Suivi BTP</h1><p>Mes jours de déplacement</p></div></div>
+  <div class="brand"><div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M8 39V19l16-10 16 10v20H8Z"/><path d="M4 21 24 7l20 14M17 39V27h14v12M24 9v8M12 21h5m14 0h5"/></svg></div><div><h1>Suivi BTP</h1><p>Mes jours de déplacement</p></div></div>
   <div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" class="today-nav" id="todayBtn" aria-label="Revenir au mois actuel" title="Mois actuel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></button></div>
-  <button class="icon-btn" id="exportBtn" title="Exporter en PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>PDF</span></button>
+  <button class="icon-btn" id="exportBtn" title="Exporter en PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h5M8 15h8M12 18l2 2 4-5"/></svg><span>PDF</span></button>
 </header>
 <input type="month" id="monthPicker" hidden>
 <main>
@@ -26,23 +26,23 @@
   </div>
 </section>
 <section class="section calendar-section">
-  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></span>Calendrier du mois</h3><p>Sélectionnez une date puis indiquez la zone de déplacement.</p></div><span class="counter" id="dayCounter">0 jour renseigné</span></div>
+  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM7 2v6m10-6v6M4 10h16"/><path d="m8 15 2 2 5-4"/></svg></span>Calendrier du mois</h3><p>Sélectionnez une date puis indiquez la zone de déplacement.</p></div><span class="counter" id="dayCounter">0 jour renseigné</span></div>
   <div class="day-grid calendar-grid" id="dayGrid"></div>
   <div class="zone-dialog" id="zoneDialog" aria-hidden="true"><div class="zone-dialog-card" role="dialog" aria-modal="true" aria-labelledby="selectedDay"><button class="dialog-close" id="closeZoneDialog" aria-label="Fermer">×</button><span class="eyebrow">DATE SÉLECTIONNÉE</span><h4 id="selectedDay">Jour 1</h4><p>Choisis ta zone et indique le chantier ou la ville.</p><label class="place-label" for="placeInput">Lieu du déplacement</label><input id="placeInput" class="place-input" type="text" maxlength="60" placeholder="Ex. : Lille, chantier rue Nationale" autocomplete="off">
       <label class="place-label" for="endInput">Jusqu’au (inclus)</label><input id="endInput" class="place-input" type="date">
       <label class="weekend-option"><input id="weekendInput" type="checkbox"> Inclure les week-ends</label><div class="zone-buttons" id="zoneButtons"></div><button type="button" class="primary-btn save-day-btn" id="saveDayBtn">Valider ma saisie&nbsp; ›</button></div></div>
 </section>
 <section class="section stats-section">
-  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
+  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z"/><path d="M9 10h6M12 7v6m-2 0h4"/></svg></span>Répartition des zones</h3><p>Nombre de journées par zone.</p></div></div>
   <div id="zoneStats" class="zone-stats"></div>
 </section>
 <section class="section backup-section">
-  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></span>Sauvegarde des données</h3><p>Transfère tes journées vers un autre appareil ou restaure-les plus tard.</p></div></div>
+  <div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM6 8V5h12v3M3 13h18"/><path d="M10 13v2h4v-2"/></svg></span>Sauvegarde des données</h3><p>Transfère tes journées vers un autre appareil ou restaure-les plus tard.</p></div></div>
   <div class="backup-actions"><button type="button" class="secondary-btn" id="backupExport">Télécharger une sauvegarde</button><button type="button" class="secondary-btn" id="backupImport">Importer une sauvegarde</button><input type="file" id="backupFile" accept="application/json,.json" hidden></div>
   <p class="backup-note">La sauvegarde contient les mois et les lieux enregistrés. Garde le fichier dans un endroit sûr.</p>
 </section>
 <section class="bottom-actions"><button class="secondary-btn" id="clearBtn"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Réinitialiser ce mois</button><button class="primary-btn" id="exportBottom"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Exporter le récapitulatif</button></section>
-<section class="history section"><div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg></span>Historique</h3><p>Les mois renseignés sur cet appareil.</p></div></div><div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div></section>
+<section class="history section"><div class="section-heading"><div><h3><span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4v16M5 7h3m-3 6h3m-3 6h3"/><path d="M11 6h8v4h-8zM11 13h8v5h-8z"/></svg></span>Historique</h3><p>Les mois renseignés sur cet appareil.</p></div></div><div id="historyList" class="history-list"><p class="empty">Aucun autre mois enregistré pour le moment.</p></div></section>
 </div>
 </main>
 <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
