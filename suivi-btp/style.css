@@ -296,3 +296,20 @@ footer{padding:24px}
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+
+/* Les champs "Lieu" et "Jusqu'au" partagent strictement la même largeur. */
+.zone-dialog-card,
+.zone-dialog-card *{box-sizing:border-box}
+.zone-dialog-card .place-input{
+ display:block;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+}
+.zone-dialog-card input[type="date"].place-input{
+ inline-size:100%;
+ width:100%;
+ min-width:0;
+ max-width:100%;
+}
