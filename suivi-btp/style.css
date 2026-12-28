@@ -258,3 +258,73 @@ footer{padding:24px}
  .backup-actions{flex-direction:column}.backup-actions .secondary-btn{width:100%;min-width:0}
 }
 @media print{.app{max-width:none;padding:0}.topbar{display:flex;min-height:80px;border-radius:0}.calendar-nav{min-width:0}.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"hero calendar" "stats calendar"}.section,.hero{box-shadow:none}.backup-section,.bottom-actions,.history{display:none!important}}
+
+/* Icônes de la planche utilisateur : sprite PNG intégré en Base64 dans icons.js */
+.sprite-icon{display:inline-block;flex:0 0 auto;width:36px;height:36px;background-image:var(--icon-sprite);background-repeat:no-repeat;background-size:384px 256px;vertical-align:middle}
+.si-home{background-position:-10px -10px}
+.si-calendar{background-position:-46px -10px}
+.si-stats{background-position:-80px -10px}
+.si-settings{background-position:-110px -10px}
+.si-help{background-position:-140px -10px}
+.si-prev{background-position:-170px -10px}
+.si-next{background-position:-200px -10px}
+.si-calendar-orange{background-position:-230px -10px}
+.si-download{background-position:-265px -10px}
+.si-check{background-position:-10px -47px}
+.si-warning{background-position:-41px -47px}
+.si-success{background-position:-76px -47px}
+.si-info{background-position:-105px -47px}
+.si-eye{background-position:-137px -47px}
+.si-edit{background-position:-169px -47px}
+.si-trash{background-position:-200px -47px}
+.si-printer{background-position:-233px -47px}
+.si-share{background-position:-266px -47px}
+.si-cross{background-position:-10px -78px}
+.si-plus{background-position:-76px -78px}
+.si-minus{background-position:-110px -78px}
+.si-arrow{background-position:-203px -78px}
+.si-chevron-left{background-position:-233px -78px}
+.si-chevron-down{background-position:-264px -78px}
+.si-saved-badge{background-position:-10px -109px;width:52px}
+.si-alert-badge{background-position:-63px -109px;width:55px}
+.si-info-badge{background-position:-118px -109px;width:52px}
+.si-rest-badge{background-position:-157px -109px;width:54px}
+.si-no-zone-badge{background-position:-200px -109px;width:58px}
+.si-pin{background-position:-254px -109px;width:22px;height:34px}
+.si-pin-dark{background-position:-272px -109px;width:22px;height:34px}
+.si-pdf{background-position:-10px -134px}
+.si-download-file{background-position:-43px -134px}
+.si-excel{background-position:-108px -134px}
+.si-clock{background-position:-170px -134px}
+.si-bell{background-position:-203px -134px}
+.si-map{background-position:-10px -166px}
+.si-hardhat{background-position:-65px -166px}
+.si-truck{background-position:-95px -166px}
+.si-up{background-position:-210px -166px}
+.si-down{background-position:-235px -166px}
+.si-confirm{background-position:-265px -166px}
+.si-calendar-small{width:30px;height:30px;background-position:-46px -10px;background-size:320px 213px}
+.brand-icon .sprite-icon{width:74px;height:74px;background-size:790px 527px;background-position:-20px -20px}
+.month-nav .sprite-icon{width:46px;height:46px;background-size:490px 327px}
+.month-nav .si-prev{background-position:-217px -13px}
+.month-nav .si-next{background-position:-255px -13px}
+.today-nav .sprite-icon{width:48px;height:48px;background-size:512px 341px;background-position:-307px -13px}
+.icon-btn .sprite-icon{width:42px;height:42px;background-size:448px 299px;background-position:-309px -13px}
+.metric-icon .sprite-icon{width:46px;height:46px;background-size:490px 327px}
+.metric-icon .si-calendar{background-position:-59px -13px}
+.metric-icon .si-clock{background-position:-217px -167px}
+.section-heading h3 .sprite-icon{width:29px;height:29px;background-size:310px 207px}
+.section-heading h3 .si-calendar-small{background-position:-37px -8px}
+.section-heading h3 .si-pin{background-position:-203px -87px;width:20px;height:29px}
+.bottom-actions .si-trash{width:25px;height:25px;background-size:267px 178px;background-position:-139px -33px}
+@media(max-width:620px){
+ .sprite-icon{width:29px;height:29px;background-size:310px 207px}
+ .brand-icon .sprite-icon{width:42px;height:42px;background-size:448px 299px;background-position:-11px -11px}
+ .month-nav .sprite-icon{width:30px;height:30px;background-size:320px 213px}
+ .month-nav .si-prev{background-position:-141px -8px}.month-nav .si-next{background-position:-166px -8px}
+ .today-nav .sprite-icon{width:32px;height:32px;background-size:342px 228px;background-position:-205px -9px}
+ .icon-btn .sprite-icon{width:27px;height:27px;background-size:299px 199px;background-position:-206px -9px}
+ .metric-icon .sprite-icon{width:30px;height:30px;background-size:320px 213px}
+ .metric-icon .si-calendar{background-position:-38px -8px}
+ .metric-icon .si-clock{background-position:-141px -109px}
+}
