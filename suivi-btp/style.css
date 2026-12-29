@@ -507,3 +507,81 @@ footer{padding:24px}
   .hero .metric-icon svg{width:18px;height:18px}
   .hero .progress{height:7px;margin-top:6px}
 }
+
+
+/* Navigation rapide entre les trois sections de suivi */
+.section-nav{
+  position:sticky;
+  top:0;
+  z-index:12;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin:16px 0 0;
+  padding:10px 12px;
+  border:1px solid #e8e8eb;
+  border-radius:18px;
+  background:#ffffffed;
+  box-shadow:0 6px 18px #171b2410;
+  backdrop-filter:blur(12px);
+}
+.section-nav a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:44px;
+  padding:10px 17px;
+  border:1px solid #ececef;
+  border-radius:13px;
+  background:#f8f8f9;
+  color:#303640;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:800;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.section-nav a:hover{
+  border-color:#ffd0ad;
+  background:#fff0e4;
+  color:#c95700;
+  transform:translateY(-1px);
+}
+.section-nav svg{
+  width:19px;
+  height:19px;
+  flex:0 0 19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#statsSection,#backupSection,#historySection{scroll-margin-top:82px}
+@media(max-width:620px){
+  .section-nav{
+    justify-content:stretch;
+    gap:6px;
+    margin-top:10px;
+    padding:7px;
+    border-radius:14px;
+  }
+  .section-nav a{
+    flex:1;
+    flex-direction:column;
+    gap:4px;
+    min-width:0;
+    min-height:55px;
+    padding:7px 3px;
+    border-radius:10px;
+    font-size:9px;
+    line-height:1.15;
+    text-align:center;
+  }
+  .section-nav svg{width:19px;height:19px;flex-basis:19px}
+  #statsSection,#backupSection,#historySection{scroll-margin-top:78px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
