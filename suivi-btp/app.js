@@ -430,6 +430,24 @@
   render();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(err => console.warn('Hors ligne indisponible :', err));
+    navigator.serviceWorker.register('sw.js').then(registration => {
+      // Vérifie immédiatement, puis à chaque retour dans l'application.
+      const checkForUpdates = () => registration.update().catch(() => {});
+      checkForUpdates();
+      window.addEventListener('focus', checkForUpdates);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') checkForUpdates();
+      });
+
+      // Recharge une seule fois lorsqu'une nouvelle version prend le contrôle.
+      let refreshing = false;
+      if (navigator.serviceWorker.controller) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }
+    }).catch(err => console.warn('Hors ligne indisponible :', err));
   }
 })();
