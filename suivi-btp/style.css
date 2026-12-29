@@ -465,3 +465,45 @@ footer{padding:24px}
   .zone-dialog .zone-buttons{gap:8px}
   .zone-dialog .zone-btn{min-height:48px;font-size:12px}
 }
+
+
+/* Bloc « Mon suivi » plus compact */
+.hero{
+  padding:19px 22px;
+  border-radius:23px;
+}
+.hero .month-row{margin-bottom:13px}
+.hero h2{font-size:27px;letter-spacing:-.7px}
+.hero .eyebrow{font-size:11px}
+.hero .summary{gap:12px}
+.hero .summary-card{
+  min-height:122px;
+  padding:16px 16px 14px 72px;
+  border-radius:19px;
+}
+.hero .summary-card span{font-size:14px}
+.hero .summary-card strong{margin:5px 0;font-size:35px}
+.hero .summary-card strong small{font-size:17px}
+.hero .summary-card>small{font-size:12px}
+.hero .metric-icon{left:15px;top:17px;width:46px;height:46px}
+.hero .metric-icon svg{width:24px;height:24px}
+.hero .progress{height:10px;margin-top:8px}
+@media(max-width:620px){
+  .hero{padding:14px;border-radius:18px}
+  .hero .month-row{margin-bottom:10px}
+  .hero h2{font-size:21px}
+  .hero .eyebrow{font-size:10px}
+  .hero .summary{gap:8px}
+  .hero .summary-card{
+    min-height:100px;
+    padding:12px 8px 10px 48px;
+    border-radius:14px;
+  }
+  .hero .summary-card span{font-size:10px}
+  .hero .summary-card strong{margin:5px 0;font-size:25px}
+  .hero .summary-card strong small{font-size:12px}
+  .hero .summary-card>small{font-size:9px}
+  .hero .metric-icon{left:8px;top:12px;width:32px;height:32px}
+  .hero .metric-icon svg{width:18px;height:18px}
+  .hero .progress{height:7px;margin-top:6px}
+}
