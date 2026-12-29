@@ -430,11 +430,13 @@
   render();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(registration => {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(registration => {
       // Vérifie immédiatement, puis à chaque retour dans l'application.
       const checkForUpdates = () => registration.update().catch(() => {});
       checkForUpdates();
       window.addEventListener('focus', checkForUpdates);
+      // Nouvelle vérification périodique lorsque l'application reste ouverte.
+      window.setInterval(checkForUpdates, 60 * 60 * 1000);
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') checkForUpdates();
       });
