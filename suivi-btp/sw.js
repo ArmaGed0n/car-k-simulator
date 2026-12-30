@@ -1,4 +1,4 @@
-const CACHE = 'suivi-btp-v6';
+const CACHE = 'suivi-btp-v7';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json'];
 
 self.addEventListener('install', event => {
