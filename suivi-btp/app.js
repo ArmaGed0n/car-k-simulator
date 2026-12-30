@@ -431,9 +431,26 @@
     if (willOpen) {
       target.classList.add('nav-panel-open');
       button.setAttribute('aria-expanded', 'true');
+      sectionNav.classList.remove('nav-hidden');
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
+
+  // Masque le dock à la descente et le révèle dès que l'utilisateur remonte.
+  let lastScrollY = window.scrollY;
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollY;
+      if (currentY < 70 || delta < -7) sectionNav.classList.remove('nav-hidden');
+      else if (delta > 7) sectionNav.classList.add('nav-hidden');
+      lastScrollY = currentY;
+      scrollTicking = false;
+    });
+  }, { passive: true });
 
   $('historyList').addEventListener('click', e => {
     const button = e.target.closest('[data-month]');
