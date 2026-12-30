@@ -682,3 +682,35 @@ footer{padding:24px}
     max-height:46px;
   }
 }
+
+
+/* Ancrage explicite en bas de l'ecran sur Safari iOS */
+.bottom-nav{
+  position:fixed !important;
+  inset:auto auto calc(10px + env(safe-area-inset-bottom)) 50% !important;
+  top:auto !important;
+  right:auto !important;
+  left:50% !important;
+  bottom:calc(10px + env(safe-area-inset-bottom)) !important;
+  transform:translateX(-50%) !important;
+  width:max-content !important;
+  height:58px !important;
+  min-height:58px !important;
+  max-height:58px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 auto !important;
+  margin:0 !important;
+  padding:5px !important;
+  z-index:999 !important;
+}
+.bottom-nav.nav-hidden{
+  transform:translate(-50%,calc(100% + 28px)) !important;
+}
+.bottom-nav button{
+  flex:0 0 auto !important;
+  height:46px !important;
+  min-height:46px !important;
+  max-height:46px !important;
+}
