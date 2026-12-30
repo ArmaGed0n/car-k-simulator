@@ -585,3 +585,30 @@ footer{padding:24px}
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
 }
+
+
+/* Navigation basse compacte : les panneaux secondaires s'ouvrent à la demande */
+#statsSection,#backupSection,#historySection{display:none;scroll-margin-bottom:100px}
+#statsSection.nav-panel-open,#backupSection.nav-panel-open,#historySection.nav-panel-open{display:block}
+.bottom-nav{
+  position:fixed;top:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:30;width:min(560px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-around;
+  gap:8px;margin:0;padding:8px;border:1px solid #ffffffd9;border-radius:24px;
+  background:#26343af2;box-shadow:0 12px 34px #14232935,0 2px 8px #14232920;backdrop-filter:blur(16px);
+}
+.bottom-nav button{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+  padding:9px 13px;border:1px solid transparent;border-radius:17px;background:transparent;
+  color:#eaf0f1;font-size:12px;font-weight:800;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;
+}
+.bottom-nav button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav button:hover{background:#ffffff12}
+.bottom-nav button[aria-expanded="true"]{border-color:#f5a16b66;background:#e77b3530;color:#ffbd91}
+.app{padding-bottom:86px}
+@media(max-width:620px){
+  .bottom-nav{bottom:calc(9px + env(safe-area-inset-bottom));width:calc(100% - 22px);gap:5px;padding:7px;border-radius:22px}
+  .bottom-nav button{flex-direction:column;gap:4px;min-height:54px;padding:6px 3px;border-radius:16px;font-size:10px}
+  .bottom-nav button svg{width:20px;height:20px;flex-basis:20px}
+  .app{padding-bottom:90px}
+}
+@media print{.bottom-nav{display:none!important}.app{padding-bottom:0}#statsSection,#backupSection,#historySection{display:block!important}}

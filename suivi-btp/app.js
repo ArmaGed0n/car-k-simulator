@@ -418,6 +418,23 @@
   $('backupExport').addEventListener('click', exportBackup);
   $('backupImport').addEventListener('click', () => $('backupFile').click());
   $('backupFile').addEventListener('change', e => importBackup(e.target.files && e.target.files[0]));
+  const sectionNav = document.querySelector('.bottom-nav');
+  sectionNav.addEventListener('click', e => {
+    const button = e.target.closest('[data-panel]');
+    if (!button) return;
+    const target = $(button.dataset.panel);
+    const willOpen = !target.classList.contains('nav-panel-open');
+    ['statsSection', 'backupSection', 'historySection'].forEach(id => {
+      $(id).classList.remove('nav-panel-open');
+      sectionNav.querySelector('[data-panel="' + id + '"]').setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      target.classList.add('nav-panel-open');
+      button.setAttribute('aria-expanded', 'true');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
   $('historyList').addEventListener('click', e => {
     const button = e.target.closest('[data-month]');
     if (!button) return;

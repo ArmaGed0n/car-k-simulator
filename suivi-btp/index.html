@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#172b35">
 <title>Suivi BTP — Déplacements</title>
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=btp6">
+<link rel="stylesheet" href="style.css?v=btp7">
 </head>
 <body>
 <div class="app">
@@ -15,11 +15,7 @@
   <div class="calendar-nav"><button type="button" class="month-nav" id="prevMonth" aria-label="Mois précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><strong id="monthTitle"></strong><button type="button" class="month-nav" id="nextMonth" aria-label="Mois suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><button type="button" class="today-nav" id="todayBtn" aria-label="Revenir au mois actuel" title="Mois actuel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3"/></svg></button></div>
   <button class="icon-btn" id="exportBtn" title="Exporter en PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h5M8 15h8M12 18l2 2 4-5"/></svg><span>PDF</span></button>
 </header>
-<nav class="section-nav" aria-label="Navigation des sections">
-  <a href="#statsSection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 6V9"/></svg><span>Répartition des zones</span></a>
-  <a href="#backupSection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3m-4 4v5m-2-2 2 2 2-2"/></svg><span>Sauvegarde</span></a>
-  <a href="#historySection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.8 9A8 8 0 1 1 4 14m8-6v5l3 2"/></svg><span>Historique</span></a>
-</nav>
+
 <input type="month" id="monthPicker" hidden>
 <main>
 <div class="dashboard-grid">
@@ -52,6 +48,11 @@
 </main>
 <p id="statusMessage" class="status-message" role="status" aria-live="polite"></p>
 <footer>Suivi BTP <span>•</span> Tes déplacements, simplement.</footer>
+<nav class="section-nav bottom-nav" aria-label="Navigation des sections">
+  <button type="button" data-panel="statsSection" aria-controls="statsSection" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 6V9"/></svg><span>Zones</span></button>
+  <button type="button" data-panel="backupSection" aria-controls="backupSection" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM8 7V4h8v3m-4 4v5m-2-2 2 2 2-2"/></svg><span>Sauvegarde</span></button>
+  <button type="button" data-panel="historySection" aria-controls="historySection" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.8 9A8 8 0 1 1 4 14m8-6v5l3 2"/></svg><span>Historique</span></button>
+</nav>
 </div>
 <script src="app.js?v=btp6"></script>
 </body></html>
