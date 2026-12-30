@@ -591,7 +591,7 @@ footer{padding:24px}
 #statsSection,#backupSection,#historySection{display:none;scroll-margin-bottom:100px}
 #statsSection.nav-panel-open,#backupSection.nav-panel-open,#historySection.nav-panel-open{display:block}
 .bottom-nav{
-  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  position:fixed;top:auto;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);
   z-index:30;width:min(560px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-around;
   gap:8px;margin:0;padding:8px;border:1px solid #ffffffd9;border-radius:24px;
   background:#26343af2;box-shadow:0 12px 34px #14232935,0 2px 8px #14232920;backdrop-filter:blur(16px);
