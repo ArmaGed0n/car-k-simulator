@@ -651,3 +651,34 @@ footer{padding:24px}
   }
   .bottom-nav button svg{width:18px;height:18px;flex-basis:18px}
 }
+
+
+/* Fix iOS Safari : le dock conserve une hauteur courte et stable */
+.bottom-nav{
+  box-sizing:border-box;
+  height:64px;
+  min-height:64px;
+  max-height:64px;
+  align-self:center;
+  flex:0 0 auto;
+  overflow:hidden;
+}
+.bottom-nav button{
+  box-sizing:border-box;
+  height:50px;
+  min-height:50px;
+  max-height:50px;
+  flex:0 0 auto;
+}
+@media(max-width:620px){
+  .bottom-nav{
+    height:58px;
+    min-height:58px;
+    max-height:58px;
+  }
+  .bottom-nav button{
+    height:46px;
+    min-height:46px;
+    max-height:46px;
+  }
+}
