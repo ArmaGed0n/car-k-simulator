@@ -436,17 +436,37 @@
     }
   });
 
-  // Masque le dock à la descente et le révèle dès que l'utilisateur remonte.
-  let lastScrollY = window.scrollY;
+  // Masque le dock à la descente et le révèle à la remontée.
+  // On cumule les petits déplacements pour que le geste fonctionne aussi
+  // avec un défilement lent sur téléphone.
+  let lastScrollY = Math.max(0, window.scrollY);
+  let scrollDistance = 0;
+  let scrollDirection = 0;
   let scrollTicking = false;
+  const scrollThreshold = 14;
   window.addEventListener('scroll', () => {
     if (scrollTicking) return;
     scrollTicking = true;
     window.requestAnimationFrame(() => {
-      const currentY = window.scrollY;
+      const currentY = Math.max(0, window.scrollY);
       const delta = currentY - lastScrollY;
-      if (currentY < 70 || delta < -7) sectionNav.classList.remove('nav-hidden');
-      else if (delta > 7) sectionNav.classList.add('nav-hidden');
+      const direction = Math.sign(delta);
+
+      if (currentY < 70) {
+        sectionNav.classList.remove('nav-hidden');
+        scrollDistance = 0;
+        scrollDirection = 0;
+      } else if (direction !== 0) {
+        if (direction !== scrollDirection) scrollDistance = 0;
+        scrollDirection = direction;
+        scrollDistance += Math.abs(delta);
+        if (scrollDistance >= scrollThreshold) {
+          if (direction > 0) sectionNav.classList.add('nav-hidden');
+          else sectionNav.classList.remove('nav-hidden');
+          scrollDistance = 0;
+        }
+      }
+
       lastScrollY = currentY;
       scrollTicking = false;
     });
