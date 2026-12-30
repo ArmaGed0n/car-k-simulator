@@ -616,3 +616,38 @@ footer{padding:24px}
 }
 @media(prefers-reduced-motion:reduce){.bottom-nav{transition:none}}
 @media print{.bottom-nav{display:none!important}.app{padding-bottom:0}#statsSection,#backupSection,#historySection{display:block!important}}
+
+
+/* Dock compact : largeur adaptee aux trois boutons, sans occuper l'ecran */
+.bottom-nav{
+  width:max-content;
+  max-width:calc(100% - 24px);
+  gap:5px;
+  padding:6px;
+}
+.bottom-nav button{
+  flex:0 0 auto;
+  min-width:78px;
+  min-height:50px;
+  padding:6px 9px;
+  gap:3px;
+  font-size:9px;
+}
+@media(max-width:620px){
+  .bottom-nav{
+    width:max-content;
+    max-width:calc(100% - 20px);
+    gap:3px;
+    padding:5px;
+    border-radius:20px;
+  }
+  .bottom-nav button{
+    flex:0 1 auto;
+    min-width:74px;
+    min-height:46px;
+    padding:5px 7px;
+    border-radius:14px;
+    font-size:9px;
+  }
+  .bottom-nav button svg{width:18px;height:18px;flex-basis:18px}
+}
